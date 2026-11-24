@@ -35,6 +35,7 @@ supabase/_respaldo_cobro_manual/*/antes/
 # Rama de despliegue: sin documentación de desarrollo, respaldos ni HTML legacy.
 .claude/
 *.md
+!/README.md
 supabase/_respaldo_*/
 /index.html
 /portal.html
