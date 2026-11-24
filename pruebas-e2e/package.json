@@ -1,0 +1,7 @@
+{
+  "name": "redmedica-pruebas-e2e",
+  "private": true,
+  "description": "Pruebas en navegador (Playwright) contra una COPIA restaurada en Supabase local. No es parte del workspace pnpm.",
+  "scripts": { "test": "./correr_todo.sh" },
+  "dependencies": { "playwright": "1.64.0" }
+}

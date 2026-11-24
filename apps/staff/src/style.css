@@ -1,0 +1,1170 @@
+/* Portado tal cual de index.html:62-1190 (T4.usuarios) — el resto del
+   <style> que T0.7b no cubrió (esa tarea solo sacó tokens.css/base.css,
+   líneas 12-61). Es la hoja de estilos completa de apps/staff: login,
+   topbar, calendario, modales, tablero de urgencias, panel de
+   administración, impresión, etc. — todos los módulos de esta app la
+   comparten, por eso se porta entera de una vez en vez de por módulo. */
+
+
+  /* ---------- Login ---------- */
+  #auth{min-height:100vh;display:flex;padding:0;background:var(--bg)}
+  /* SPRINT_DISENO.md Fase 4: con el verde de marca (superado) esto se había
+     aplanado a un color sólido porque no convivía con el degradado. De
+     vuelta al degradado institucional real (03-sistema-cromatico.md:
+     #0B3D5C → #16A6A0). Este panel está oculto hoy vía !important más
+     abajo (línea ~910, tarjeta centrada) — queda correcto por si se
+     reactiva. */
+  .auth-hero{flex:1.05;background:linear-gradient(135deg,var(--rm-neptunes-wrath),var(--rm-royal-cloak));color:#f2f5f0;display:flex;align-items:center;padding:48px 56px;position:relative;overflow:hidden}
+  .auth-hero::before{content:"";position:absolute;inset:0;background-size:22px 22px;opacity:.55}
+  .auth-hero::after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;top:-170px;right:-150px}
+  .auth-hero-content{position:relative;max-width:450px;z-index:1}
+  .ah-brand{display:flex;align-items:center;gap:14px;font-family:var(--font-display);font-weight:700;font-size:30px;letter-spacing:-.01em}
+  .ah-brand .mark{background:rgba(255,255,255,.2)}
+  .auth-hero h2{font-family:var(--font-display);font-size:34px;line-height:1.13;letter-spacing:-.02em;margin:26px 0 14px;font-weight:700}
+  .auth-hero p{font-size:16px;line-height:1.6;opacity:.92;margin:0 0 30px}
+  .auth-feats{list-style:none;display:flex;flex-direction:column;gap:15px;padding:0;margin:0}
+  .auth-feats li{display:flex;align-items:center;gap:13px;font-size:15px;font-weight:500}
+  .auth-feats .fi{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+  .auth-feats .fi svg{width:19px;height:19px}
+  .auth-hero-foot{margin-top:34px;font-size:13px;opacity:.72;border-top:1px solid rgba(255,255,255,.2);padding-top:18px}
+  .auth-right{flex:.95;display:flex;align-items:center;justify-content:center;padding:24px}
+  .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    width:100%;max-width:400px;padding:38px 34px}
+  @media(max-width:860px){ #auth{flex-direction:column} .auth-hero{display:none} .auth-right{min-height:100vh;padding:20px} }
+  .brand{display:flex;align-items:center;gap:11px;margin-bottom:26px}
+  .mark{width:52px;height:52px;border-radius:var(--radius);background:var(--primary);display:grid;place-items:center;flex:none;color:#fff}
+  .mark svg{width:30px;height:30px}
+  .brand-name{font-family:var(--font-display);font-weight:700;font-size:26px;letter-spacing:-.01em}
+  .brand-sub{font-size:12px;color:var(--ink-faint);margin-top:-2px}
+  /* Login/MFA: logo horizontal de marca (BrandLogo) con el subtítulo debajo. */
+  .brand-logo-bloque{flex-direction:column;align-items:flex-start;gap:8px}
+  .brand-logo-bloque .brand-sub{margin-top:0}
+  .auth-title{font-family:var(--font-display);font-size:22px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+  .auth-desc{color:var(--ink-soft);margin:0 0 22px;font-size:13.5px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:500;font-size:12.5px;color:var(--ink-soft);margin-bottom:6px}
+  .field input,.field select,.field textarea{width:100%;padding:7px 10px;border:1px solid var(--border-strong);
+    border-radius:5px;background:#fff;color:var(--ink);outline:none;transition:.12s;font-size:13.5px}
+  .field input,.field select{height:36px}
+  /* El selector de archivo trae su propio botón: con altura fija se recorta. */
+  .field input[type=file]{height:auto;padding:6px 8px;font-size:12.5px}
+  .field textarea{min-height:66px;line-height:1.4;height:auto}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);
+    box-shadow:0 0 0 2px var(--primary-tint)}
+  .auth-card .btn-primary{width:100%;justify-content:center;padding:11px;margin-top:6px}
+  .auth-switch{text-align:center;margin-top:18px;font-size:13px;color:var(--ink-soft)}
+  .auth-switch a{color:var(--primary);font-weight:600;text-decoration:none;cursor:pointer}
+  /* ---------- Galería y publicaciones ---------- */
+  .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+  .gal-item{position:relative;aspect-ratio:1;border-radius:var(--radius-sm);overflow:hidden;
+    background:var(--surface-2);border:1px solid var(--border)}
+  .gal-item img,.gal-item video{width:100%;height:100%;object-fit:cover;display:block}
+  .gal-x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;
+    border:0;background:rgba(22,26,23,.72);color:#fff;font-size:12px;line-height:1;
+    cursor:pointer;display:grid;place-items:center}
+  .gal-x:hover{background:var(--danger)}
+  .pub-row{display:flex;gap:12px;align-items:flex-start;padding:13px;border:1px solid var(--border);
+    border-radius:var(--radius-sm);margin-bottom:8px;background:var(--surface)}
+  .pub-row .pub-txt{flex:1;min-width:0}
+  .pub-row h4{margin:0 0 3px;font-size:14px;font-family:var(--font-display)}
+  .pub-row p{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.5;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pub-meta{font-size:11.5px;color:var(--ink-faint);margin-top:5px}
+  .pub-estado{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;
+    border-radius:10px;margin-right:6px}
+  .pub-publicada{background:#e4f2e8;color:#1a6b46}
+  .pub-borrador{background:var(--surface-2);color:var(--ink-soft)}
+  .pub-revision{background:#f9f0da;color:#8a5f0b}
+  .pub-oculta{background:#fdecec;color:var(--danger)}
+
+  /* ---------- Perfil público del profesional ---------- */
+  /* La casilla se muestra con su explicación al lado, no sola: "en directorio"
+     no le dice nada a nadie sin la frase que sigue. */
+  .check-row{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:13.5px;line-height:1.45}
+  .check-row input[type=checkbox]{appearance:auto;-webkit-appearance:auto;
+    width:17px;height:17px;flex:none;margin-top:2px;accent-color:var(--primary);cursor:pointer}
+  .foto-prof{width:96px;height:96px;flex:none;border-radius:50%;overflow:hidden;
+    background:var(--primary-tint);border:1px solid var(--border);
+    display:grid;place-items:center;font-size:11.5px;color:var(--ink-soft);text-align:center}
+  .foto-prof img{width:100%;height:100%;object-fit:cover;display:block}
+  /* Las filas de estudios repiten los mismos tres rótulos; se muestran solo en
+     la primera, pero siguen ahí para quien navega con lector de pantalla. */
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  /* Íconos: un trazo de 1.7, sin relleno, heredan el color del texto.
+     Que todos vengan del mismo juego es la mitad de que esto parezca un producto. */
+  svg.ic{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;
+    stroke-linejoin:round;flex:none;vertical-align:-3px}
+  .adm-tb svg.ic,.ctrl-tab svg.ic,.menuenf-item svg.ic{vertical-align:-4px;margin-right:5px}
+  button svg.ic{margin-right:5px}
+  button svg.ic:only-child{margin-right:0}
+  .note{padding:11px 13px;border-radius:var(--radius-sm);font-size:12.5px;margin-bottom:16px;line-height:1.5}
+  .note-info{background:var(--primary-tint);color:var(--primary-dark)}
+  .note-err{background:var(--danger-tint);color:#a5322f}
+  /* Faltaban: "cumple" y "le falta algo". El ámbar es el mismo de "sin
+     confirmar" — lo que espera una acción de la clínica. */
+  .note-ok{background:var(--st-agendada);background:#e4f2e8;color:#1a6b46}
+  .note-warn{background:#f9f0da;color:#8a5f0b;border-left:3px solid var(--atencion)}
+  .hidden{display:none !important}
+
+  /* ---------- App shell ---------- */
+  /* Ojo: `.shell`, no `#app` — ese id ya lo usa el punto de montaje de Vue en index.html. */
+  .shell{min-height:100%;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;gap:14px;padding:11px 18px;background:var(--surface);
+    border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .topbar .brand{margin:0}
+  .brand-logo-clinica{height:34px;max-width:140px;object-fit:contain;display:block}
+  .mark-sm{width:44px;height:44px;border-radius:var(--radius)}
+  .mark-sm svg{width:26px;height:26px}
+  .clinic{font-family:var(--font-display);font-weight:600;font-size:21px;line-height:1.1;letter-spacing:-.01em}
+  .clinic-sub{font-size:11.5px;color:var(--ink-faint)}
+  .spacer{flex:1}
+  .topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .who{font-size:12.5px;color:var(--ink-soft);padding:0 4px}
+
+  .toolbar{display:flex;align-items:center;gap:12px;padding:12px 18px;flex-wrap:wrap;
+    background:var(--surface);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;gap:2px}
+  .icon-btn{width:34px;height:34px;border:1px solid var(--border-strong);background:var(--surface);
+    border-radius:var(--radius-sm);display:grid;place-items:center;color:var(--ink-soft);transition:.12s}
+  .icon-btn:hover{background:var(--surface-2);color:var(--ink)}
+  .week-label{font-weight:600;font-size:14.5px;min-width:170px;text-align:center;text-transform:capitalize}
+  .filter{display:flex;align-items:center;gap:7px}
+  .filter select{padding:8px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+    background:var(--surface);color:var(--ink);max-width:190px}
+  .filter label{font-size:12.5px;color:var(--ink-soft)}
+
+  /* ---------- Calendario ---------- */
+  .cal-wrap{flex:1;overflow:auto;background:var(--surface)}
+  .pac-search-wrap{position:relative;min-width:280px}
+  .pac-search-wrap>input{width:100%;padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;font-family:inherit;background:#fff}
+  .pac-search-dropdown{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;z-index:60;margin-top:4px;max-height:340px;overflow:auto}
+  .pac-sr-item{padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border)}
+  .pac-sr-item:last-child{border-bottom:none}
+  .pac-sr-item:hover{background:var(--primary-tint)}
+  .pac-sr-item span{color:var(--ink-soft);font-size:12px}
+  .pac-sr-empty{padding:10px 12px;color:var(--ink-soft);font-size:13px}
+  .hosp-pager{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;flex-wrap:wrap;gap:10px;background:var(--surface);border-top:1px solid var(--border)}
+  .hosp-count{font-size:12.5px;color:var(--ink-soft)}
+  .hosp-pgbtns{display:flex;align-items:center;gap:10px}
+  .hosp-pgnum{font-size:12.5px;color:var(--ink);font-weight:600}
+  .hosp-pgbtns .btn[disabled]{opacity:.4;pointer-events:none}
+  /* Lista de hospitalización: nombre, diagnóstico y médico pasan a otra línea en vez de cortarse con "…" */
+  .hosp-table td.hosp-wrap{white-space:normal;overflow-wrap:anywhere;min-width:110px}
+  .hosp-table td.hosp-dx{min-width:160px}
+  .hosp-table td{vertical-align:middle}
+  .hosp-status{display:flex;align-items:center;gap:7px}
+  .green-dot{width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2);flex:none}
+  .hosp-st-sel{border:1px solid var(--border-strong);border-radius:6px;padding:4px 8px;font-size:12px;font-family:inherit;background:var(--primary-tint);color:var(--primary-dark);font-weight:600;cursor:pointer}
+  .hosp-st-sel.is-alta{background:#eafaf0;color:#1c7a4a;border-color:#bfe8cf}
+  /* Paquetes de exámenes */
+  .pkg-card{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--surface)}
+  .pkg-info{min-width:0;flex:1}
+  .pkg-name{font-weight:700;font-size:14px;color:var(--primary-dark)}
+  .pkg-items{font-size:12px;color:var(--ink-soft);margin-top:3px;line-height:1.4}
+  .pkg-actions{display:flex;gap:6px;flex:none}
+  /* Cuenta médica */
+  .cuenta-total{background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px}
+  .cuenta-total>div:first-child{display:flex;align-items:center;justify-content:space-between}
+  .cuenta-total span{font-size:13px;opacity:.9}
+  .cuenta-total b{font-family:var(--font-display);font-size:28px}
+  .cuenta-warn{margin-top:8px;font-size:12px;background:rgba(255,255,255,.15);padding:6px 10px;border-radius:8px}
+  .cuenta-cat{font-family:var(--font-display);font-weight:700;color:var(--primary-dark);margin:16px 0 6px;font-size:14px}
+  .cuenta-sub{text-align:right;font-size:13px;color:var(--ink-soft);margin:4px 0 8px}
+  .cuenta-sub b{color:var(--ink)}
+  /* Tarjetas de órdenes de examen */
+  .eo-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin-bottom:9px;background:var(--surface);cursor:pointer;transition:.1s}
+  .eo-card:hover{border-color:var(--primary);background:var(--primary-tint)}
+  .eo-head{display:flex;align-items:center;gap:14px;font-size:12px;margin-bottom:7px;flex-wrap:wrap}
+  .eo-date{color:var(--primary-dark);font-weight:700}
+  .eo-prof{color:var(--ink-soft);font-weight:600}
+  .eo-exams{display:flex;flex-wrap:wrap;gap:5px}
+  .eo-chip{background:var(--primary-tint);color:var(--primary-dark);border-radius:6px;padding:3px 10px;font-size:12.5px;font-weight:500}
+  .eo-clin{font-size:12px;color:var(--ink-soft);margin-top:7px;padding-top:7px;border-top:1px dashed var(--border)}
+  /* Órdenes estilo MasterKey (bloques por folio/fecha + categoría) */
+  .ord-block{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:12px;background:#fff}
+  .ord-head{background:var(--primary-tint);color:var(--primary-dark);padding:8px 12px;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .ord-head-r{display:flex;align-items:center;gap:8px;font-weight:600}
+  .ord-print{background:#fff;border:1px solid var(--primary);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:13px}
+  .ord-cat{background:var(--primary);color:#fff;padding:5px 12px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+  .ord-item{padding:8px 12px;border-bottom:1px solid var(--border);font-size:13px;color:var(--ink)}
+  .ord-item:last-child{border-bottom:none}
+  .ord-clin{padding:8px 12px;font-size:12px;color:var(--ink-soft);background:var(--surface-2)}
+  /* Panel de órdenes compacto con scroll interno */
+  .eo-scroll{max-height:300px;overflow-y:auto}
+  .eo-scroll .ord-block{margin-bottom:8px}
+  .eo-scroll .ord-head{padding:6px 10px;font-size:12px}
+  .eo-scroll .ord-cat{padding:3px 10px;font-size:11px}
+  .eo-scroll .ord-item{padding:5px 10px;font-size:12.5px}
+  /* Formulario de antecedentes (estilo MasterKey) */
+  .ant-form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+  .ant-field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
+  .ant-field label{font-size:12px;color:var(--ink-soft);font-weight:600}
+  .ant-field select,.ant-field input{padding:8px 10px;border:1px solid var(--border-strong);border-radius:7px;font-size:13px;font-family:inherit}
+  .ant-add{background:var(--primary);color:#fff;border:none;border-radius:7px;width:40px;height:38px;font-size:22px;cursor:pointer;font-weight:700;flex:none}
+  .ant-add:hover{background:var(--primary-dark)}
+  /* Tabla medicamentos enfermería */
+  .meds-nurse td{vertical-align:top}
+  .mn-sub{font-size:11.5px;color:var(--ink-soft)}
+  .mn-date{font-size:10.5px;color:var(--ink-faint)}
+  .mn-pend{color:#c47f17;font-weight:700;font-size:12px}
+  .mn-done{color:#1c7a4a;font-weight:700;font-size:12px}
+  .meds-nurse tr.med-done{background:#f2faf5}
+  /* Barra de botones en Evolución médica */
+  .evo-toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 4px 12px;border-bottom:1px solid var(--border);margin-bottom:8px}
+  .evo-tb-btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--primary);color:var(--primary-dark);border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+  .evo-tb-btn:hover{background:var(--primary-tint)}
+  /* Resumen de paciente (perfil hospitalización) */
+  .perfil-id{display:flex;gap:12px;align-items:center;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border)}
+  .perfil-avatar{width:52px;height:52px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:18px;flex:none}
+  .perfil-name{font-family:var(--font-display);font-weight:700;font-size:16px;line-height:1.15;color:var(--ink)}
+  .perfil-id-meta{font-size:12px;color:var(--ink-soft);margin-top:3px}
+  .perfil-id-meta b{color:var(--ink);font-weight:600}
+  /* Destino de alta chiquito */
+  .dest-radios-sm{display:flex;gap:14px;flex-wrap:wrap;padding:2px 0}
+  .dest-opt-sm{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink);cursor:pointer}
+  .dest-opt-sm input{width:14px;height:14px;margin:0;cursor:pointer}
+  /* Historial en ventanas (estilo MasterKey) */
+  .hist-win{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px;background:#fff}
+  .hist-win-h{background:var(--primary-tint);color:var(--primary-dark);padding:9px 14px;font-size:13px;font-weight:700}
+  .hist-win-b{padding:4px 10px 8px;max-height:260px;overflow:auto}
+  .hist-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .hist-table thead th{text-align:left;color:var(--primary-dark);font-weight:700;padding:7px 8px;border-bottom:2px solid var(--border);position:sticky;top:0;background:#fff}
+  .hist-table tbody td{padding:8px;border-bottom:1px solid var(--border);vertical-align:top}
+  .hist-table tbody tr:hover{background:var(--primary-tint)}
+  .hist-table .ht-date{white-space:nowrap;color:var(--ink-soft)}
+  .hist-table .ht-med{color:var(--ink-soft)}
+  .hist-print{background:#fff;border:1px solid var(--primary);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:13px}
+  .hist-print:hover{background:var(--primary-tint)}
+  .ind-chip.chip-on{background:#1c7a4a;color:#fff;border-color:#1c7a4a}
+  .calview-toggle{display:inline-flex;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden}
+  .calview-btn{border:none;background:var(--surface);padding:7px 14px;font-weight:600;font-size:13px;color:var(--ink-soft);cursor:pointer}
+  .calview-btn.active{background:var(--primary);color:#fff}
+  .prof-tabs{display:flex;gap:6px;padding:8px 14px;overflow-x:auto;background:var(--surface);border-bottom:1px solid var(--border);flex:none;white-space:nowrap}
+  .ptab{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;white-space:nowrap;flex:none}
+  .ptab:hover{background:var(--surface-2)}
+  .ptab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .ptab .pdot{width:8px;height:8px;border-radius:50%;flex:none}
+  .prof-head .pname{font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+  .prof-head .dot{font-size:13px;line-height:1}
+  .cal{min-width:760px;position:relative;padding:0 12px 40px}
+  .cal-head{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:56px repeat(7,minmax(96px,1fr));
+    background:var(--bg);padding-top:10px;}
+  .dayhead{text-align:center;padding:7px 4px 9px;border-bottom:1px solid var(--border)}
+  .dayhead .dow{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);font-weight:600}
+  .dayhead .dnum{font-family:var(--font-display);font-size:19px;font-weight:600;margin-top:2px;
+    width:34px;height:34px;line-height:34px;border-radius:50%;display:inline-block}
+  .dayhead.today .dnum{background:var(--primary);color:#fff}
+  .dayhead.today .dow{color:var(--primary)}
+
+  .cal-body{display:grid;grid-template-columns:56px repeat(7,minmax(96px,1fr));position:relative}
+  .gutter{position:relative}
+  .gutter .hr{position:absolute;right:9px;font-size:11px;color:var(--ink-faint);white-space:nowrap}
+  .gutter .hr.hr-q{font-size:9.5px;opacity:.5}
+  .daycol{position:relative;border-left:1.5px solid var(--border-strong);cursor:pointer;background:#fff}
+  .daycol.today{background:rgba(14,128,116,.035)}
+  .daycol:last-child{border-right:1.5px solid var(--border-strong)}
+
+  .appt{position:absolute;left:3px;right:3px;border-radius:6px;padding:4px 7px;overflow:hidden;
+    border:none;background:var(--primary);color:#fff;
+    font-size:11.5px;line-height:1.2;transition:.1s;z-index:2;border:1px solid rgba(0,0,0,.09)}
+  .appt:hover{z-index:3;filter:brightness(1.05)}
+  .appt .a-time{font-weight:600;font-size:10px;opacity:.9}
+  .appt .a-name{font-weight:700;font-size:12px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .appt.narrow .a-name{font-size:11px}
+  .appt .a-badge{display:inline-block;margin-top:2px;font-size:9px;font-weight:600;padding:1px 6px;
+    border-radius:999px;color:#fff}
+  .appt.cancelada{opacity:.6}
+  .appt.cancelada .a-name,.appt.anulada .a-name,.appt.no_asistio .a-name{text-decoration:line-through}
+  .appt.narrow .a-sobre{display:inline-block;font-size:9px;font-weight:700;opacity:.95}
+  .appt.narrow{padding:3px 5px;border-left-width:4px;box-shadow:0 0 0 1px var(--surface)}
+  .appt.narrow .a-time{display:block;font-size:9px;opacity:.85;font-weight:600}
+  .appt.narrow .a-badge{display:none}
+  .appt.narrow .a-name{font-size:10.5px;margin-top:1px;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  .now-line{position:absolute;left:0;right:0;height:2px;background:var(--danger);z-index:4;pointer-events:none}
+  .now-line::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--danger)}
+
+  .empty-hint{position:absolute;top:70px;left:56px;right:0;text-align:center;color:var(--ink-soft);
+    padding:26px;z-index:5;pointer-events:none}
+  .empty-hint .eh-card{display:inline-block;background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:18px 22px;pointer-events:auto}
+  .empty-hint h3{margin:0 0 5px;font-family:var(--font-display);font-size:16px}
+  .empty-hint p{margin:0 0 12px;font-size:13px}
+
+  /* ---------- Modales ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(22,36,43,.42);display:flex;align-items:flex-start;
+    justify-content:center;padding:30px 16px;z-index:50;overflow:auto}
+  .modal{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-lg);
+    width:100%;max-width:460px;margin:auto}
+  .modal-lg{max-width:560px}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border)}
+  .modal-head h2{margin:0;font-family:var(--font-display);font-size:18px;font-weight:600;letter-spacing:-.01em}
+  .modal-body{padding:20px 22px;max-height:66vh;overflow:auto}
+  .modal-foot{display:flex;gap:9px;padding:16px 22px;border-top:1px solid var(--border);align-items:center}
+  .modal-foot .spacer{flex:1}
+  .close-x{width:30px;height:30px;border-radius:7px;border:none;background:transparent;color:var(--ink-faint);
+    font-size:20px;line-height:1;display:grid;place-items:center}
+  .close-x:hover{background:var(--surface-2);color:var(--ink)}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .inline-new{border:1px dashed var(--border-strong);border-radius:var(--radius-sm);padding:12px;margin-top:8px;background:var(--surface-2)}
+  .status-select-wrap{display:flex;gap:6px;align-items:center}
+  .swatch{width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.1);flex:none}
+  .list{border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+  .list-row{display:flex;align-items:center;gap:11px;padding:10px 13px;border-bottom:1px solid var(--border)}
+  .list-row:last-child{border-bottom:none}
+  .list-row .lr-main{flex:1;min-width:0}
+  .list-row .lr-title{font-weight:600}
+  .list-row .lr-sub{font-size:12px;color:var(--ink-soft)}
+  .list-empty{padding:22px;text-align:center;color:var(--ink-faint);font-size:13px}
+  .add-form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .add-form input{flex:1;min-width:120px;padding:9px 11px;border:1px solid var(--border-strong);border-radius:var(--radius-sm)}
+  .search-input{width:100%;height:38px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:5px;margin-bottom:12px;background:#fff}
+  .color-dot{width:10px;height:10px;border-radius:50%;flex:none}
+
+  /* ---------- Toast ---------- */
+  #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;
+    background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;font-weight:500;
+    z-index:100;transition:.2s;pointer-events:none;max-width:90vw}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.err{background:var(--danger)}
+
+  .center-load{min-height:100%;display:grid;place-items:center;color:var(--ink-soft)}
+  .spin{width:26px;height:26px;border:3px solid var(--border);border-top-color:var(--primary);
+    border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 10px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media(max-width:640px){
+    .topbar,.toolbar{padding-left:12px;padding-right:12px}
+    .week-label{min-width:120px;font-size:13px}
+    .who{display:none}
+  }
+
+  /* ---------- Ficha / historia clínica ---------- */
+  .modal-xl{max-width:720px}
+  /* Ficha a pantalla completa (como urgencia/hospitalización) */
+  .overlay:has(.modal-full),.overlay-full{padding:0 !important;align-items:stretch !important;overflow:hidden !important}
+  .modal-full{max-width:none;width:100%;height:100vh;border-radius:0;margin:0;display:flex;flex-direction:column}
+  .modal-full .modal-body{max-height:none;flex:1;overflow:auto}
+  .modal-full .modal-foot{border-top:1px solid var(--border)}
+  .modal-full .mf-inner{max-width:900px;margin:0 auto}
+  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .tabs{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--border);background:var(--surface)}
+  .tab{border:none;background:transparent;padding:12px 14px;font-weight:600;color:var(--ink-faint);
+    border-bottom:2px solid transparent;margin-bottom:-1px;font-size:13.5px}
+  .tab:hover{color:var(--ink)}
+  .tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+  .row-clickable{cursor:pointer}
+  .row-clickable:hover{background:var(--surface-2)}
+  .lr-open{font-size:12px;color:var(--primary);font-weight:600;white-space:nowrap}
+  /* Historia clínica → Citas: estado y trazabilidad de cada cita */
+  .cita-st{display:inline-block;font-size:11px;font-weight:700;border-radius:100px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+  .cita-pasos{font-size:11.5px;color:var(--ink-soft);margin-top:4px;line-height:1.5}
+  .cita-pasos b{color:var(--ink);font-weight:600}
+  .cita-sin-consulta{font-size:11.5px;color:#a86400;margin-top:3px;font-weight:600}
+  .foot-inline{display:flex;align-items:center;gap:9px;margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+  .foot-inline .spacer{flex:1}
+  .section-label{font-family:var(--font-display);font-weight:600;font-size:12.5px;color:var(--ink-soft);
+    text-transform:uppercase;letter-spacing:.04em;margin:16px 0 8px}
+  .vitals{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .vitals .field{margin-bottom:8px}
+  .vitals label{font-size:11px}
+  .vitals input{padding:8px 9px}
+  .hist-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);
+    border-radius:var(--radius-sm);margin-bottom:8px;cursor:pointer;transition:.1s;background:var(--surface)}
+  .hist-card:hover{border-color:var(--primary);background:var(--surface-2)}
+  .hist-date{font-size:11.5px;color:var(--ink-faint);font-weight:600;min-width:104px}
+  .hist-main{flex:1;min-width:0}
+  .hist-dx{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hist-sub{font-size:12px;color:var(--ink-soft);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:640px){ .row-3,.vitals{grid-template-columns:1fr 1fr} }
+
+  /* ---------- Recetas / órdenes dentro de la consulta ---------- */
+  .doc-block{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:14px;background:var(--surface-2)}
+  .doc-block-head{display:flex;align-items:center;margin-bottom:10px}
+  .doc-block-head .dbh-title{flex:1;font-family:var(--font-display);font-weight:600;font-size:14px}
+  .doc-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--border);
+    border-radius:var(--radius-sm);margin-bottom:7px;background:var(--surface);cursor:pointer;transition:.1s}
+  .doc-item:hover{border-color:var(--primary)}
+  .doc-item .di-main{flex:1;min-width:0}
+  .doc-item .di-title{font-weight:600;font-size:13px}
+  .doc-item .di-sub{font-size:11.5px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .doc-empty{font-size:12.5px;color:var(--ink-faint);padding:6px 2px}
+  .item-row{display:grid;gap:7px;align-items:start;margin-bottom:8px}
+  .item-row.rx{grid-template-columns:1.4fr 1fr 1.4fr auto}
+  .item-row.exam{grid-template-columns:1fr auto}
+  .item-row input{width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-sm)}
+  .item-row .del-row{width:34px;height:34px;border:1px solid var(--border-strong);background:var(--surface);
+    border-radius:var(--radius-sm);color:var(--danger);display:grid;place-items:center;flex:none;font-size:16px}
+  .item-row .del-row:hover{background:var(--danger-tint)}
+  .items-head{display:grid;gap:7px;font-size:11px;color:var(--ink-faint);font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+  .items-head.rx{grid-template-columns:1.4fr 1fr 1.4fr auto}
+  .items-head.exam{grid-template-columns:1fr auto}
+  @media(max-width:640px){
+    .item-row.rx{grid-template-columns:1fr 1fr}
+    .items-head.rx{display:none}
+  }
+
+  /* ---------- Documento imprimible ---------- */
+  #print-area{position:fixed;left:0;top:0;width:0;height:0;overflow:hidden}
+  .rx-doc{font-family:'Inter',sans-serif;color:#111;max-width:720px;margin:0 auto;padding:8px 4px;font-size:13px;line-height:1.5}
+  .rx-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:16px;gap:16px}
+  .rx-clinic-name{font-size:19px;font-weight:700}
+  .rx-clinic-meta{font-size:11.5px;color:#444;margin-top:3px;max-width:340px}
+  .rx-kind{font-size:15px;font-weight:700;text-align:right;text-transform:uppercase;letter-spacing:.02em}
+  .rx-kind small{display:block;font-weight:500;font-size:11px;color:#444;text-transform:none;letter-spacing:0;margin-top:3px}
+  .rx-patient{border:1px solid #ccc;border-radius:8px;padding:11px 14px;margin-bottom:16px;font-size:12.5px}
+  .rx-patient b{font-weight:600}
+  .rx-patient .rp-row{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:3px}
+  .rx-section-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#333;margin:0 0 8px}
+  .rx-list{list-style:none;padding:0;margin:0 0 16px}
+  .rx-li{padding:9px 0;border-bottom:1px solid #e5e5e5}
+  .rx-li .rx-li-main{font-weight:600;font-size:14px}
+  .rx-li .rx-li-sub{font-size:12px;color:#333;margin-top:2px}
+  .rx-note{background:#f5f5f5;border-radius:8px;padding:11px 14px;font-size:12.5px;margin-bottom:20px;white-space:pre-wrap}
+  .rx-note b{font-weight:600}
+  .rx-sign{margin-top:56px;text-align:center;width:280px;margin-left:auto;margin-right:auto}
+  .rx-sign-line{border-top:1px solid #111;padding-top:6px;font-size:12.5px;font-weight:600}
+  .rx-sign-sub{font-size:11.5px;color:#444}
+  @media print{
+    @page{margin:16mm}
+    body *{visibility:hidden}
+    #print-area,#print-area *{visibility:visible}
+    #print-area{width:100%;height:auto;overflow:visible;left:0;top:0}
+  }
+
+  /* ---------- Navegación de módulos ---------- */
+  #view-agenda,#view-urgencia{flex:1;min-height:0;display:flex;flex-direction:column}
+  .module-nav{display:flex;gap:3px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:3px;margin-left:6px}
+  .mod-btn{border:none;background:transparent;padding:7px 16px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--ink-soft)}
+  .mod-btn:hover{color:var(--ink)}
+  .mod-btn.active{background:var(--surface);color:var(--primary);border:1px solid var(--border)}
+
+  /* ---------- Urgencia: tablero ---------- */
+  .esi-bar{display:flex;gap:10px;padding:13px 18px;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--border)}
+  .esi-chip{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:var(--radius);padding:7px 14px 7px 8px;cursor:pointer;transition:.1s;background:var(--surface)}
+  .esi-chip:hover{border-color:var(--ink-faint)}
+  .esi-chip.active{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-tint)}
+  .esi-dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;font-family:var(--font-display)}
+  .esi-name{font-size:12px;color:var(--ink);font-weight:700;line-height:1.1}
+  .esi-sub{font-size:10.5px;color:var(--ink-faint)}
+  .er-table-wrap{flex:1;overflow:auto;background:var(--bg)}
+  table.er-table{width:100%;border-collapse:collapse;min-width:0;font-size:12.5px;background:var(--surface);table-layout:auto}
+  .er-table th{text-align:left;padding:9px 9px;font-size:10px;text-transform:uppercase;letter-spacing:.02em;color:var(--ink-faint);border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:2}
+  .er-table td{padding:9px 9px;border-bottom:1px solid var(--border);white-space:nowrap}
+  .er-table td.er-trunc{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:1200px){ .er-table td.er-trunc{max-width:110px} .er-table th,.er-table td{padding:8px 6px} }
+  .er-row{cursor:pointer}
+  .er-row:hover{background:var(--primary-tint)!important}
+  .er-table tbody tr:nth-child(even){background:var(--surface-2)}
+  .er-table tbody tr{border-bottom:2px solid var(--border)}
+  .er-table td{border-bottom:1px solid var(--border)}
+  .er-table td:not(:last-child){border-right:1px solid var(--border)}
+  .esi-badge{display:inline-block;min-width:44px;text-align:center;padding:3px 8px;border-radius:999px;color:#fff;font-weight:700;font-size:11px}
+  .wait{font-weight:600}
+  .wait.warn{color:#c47f16}
+  .wait.crit{color:var(--danger)}
+  .pill-status{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:var(--surface-2);border:1px solid var(--border);color:var(--ink-soft)}
+  .esi-picker{display:flex;gap:6px}
+  .esi-pick{width:38px;height:38px;border-radius:9px;border:2px solid var(--border-strong);background:var(--surface);font-weight:700;font-size:15px;color:var(--ink-soft);font-family:var(--font-display)}
+  .esi-pick:hover{border-color:var(--c)}
+  .esi-pick.sel{background:var(--c);border-color:var(--c);color:#fff}
+  .er-times{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink-soft);margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+
+  /* ---------- Ficha de urgencia (pestañas, vitales, medicamentos) ---------- */
+  .modal-xxl{max-width:880px}
+  .pane{display:none}
+  .pane.active{display:block}
+  .vitals-add{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:12px}
+  .vitals-add .field{margin:0}
+  .vitals-add label{font-size:10.5px}
+  .vitals-add input{padding:8px 8px}
+  .vs-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .vs-table th{text-align:left;padding:7px 9px;font-size:10px;text-transform:uppercase;color:var(--ink-faint);border-bottom:1px solid var(--border);white-space:nowrap}
+  .vs-table td{padding:8px 9px;border-bottom:1px solid var(--border);white-space:nowrap}
+  .med-add{display:grid;grid-template-columns:1.6fr 1fr .9fr 1fr;gap:8px;margin-bottom:12px}
+  .med-add .field{margin:0}
+  .med-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;flex-wrap:wrap}
+  .med-row .mr-main{flex:1;min-width:160px}
+  .med-row .mr-title{font-weight:600}
+  .med-row .mr-sub{font-size:12px;color:var(--ink-soft);margin-top:2px}
+  .badge-st{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700}
+  .badge-pendiente{background:#fdecd2;color:#b3671a}
+  .badge-administrado{background:#dcefe4;color:#1c7a4a}
+  .badge-suspendido{background:#eceff1;color:#6b7883}
+  @media(max-width:700px){ .vitals-add{grid-template-columns:repeat(3,1fr)} .med-add{grid-template-columns:1fr 1fr} }
+
+  /* ---------- Ficha de urgencia a pantalla completa (estilo MasterKey) ---------- */
+  .vitals-add{grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}
+  .med-add{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  #er-ficha{position:fixed;inset:0;z-index:45;background:var(--bg);overflow:auto;display:none}
+  #er-ficha.show{display:block}
+  .ff-header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--border);padding:11px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .ff-id{flex:1;min-width:200px}
+  .ff-name{font-family:var(--font-display);font-size:18px;font-weight:700;line-height:1.1}
+  .ff-meta{font-size:12px;color:var(--ink-soft);margin-top:3px}
+  .ff-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .ff-body{padding:16px 18px 60px}
+  .panel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+  @media(max-width:1100px){ .panel-grid{grid-template-columns:repeat(2,1fr)} }
+  @media(max-width:720px){ .panel-grid{grid-template-columns:1fr} }
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .panel-h{background:var(--primary);color:#fff;padding:8px 13px;font-family:var(--font-display);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .panel-h .ph-btn{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:6px;padding:3px 9px;font-size:10.5px;font-weight:600;cursor:pointer}
+  .panel-h .ph-btn:hover{background:rgba(255,255,255,.34)}
+  .panel-c{padding:12px 13px}
+  .panel-c .field{margin-bottom:10px}
+  .note-entry{border-bottom:1px solid var(--border);padding:8px 0;font-size:13px}
+  .note-entry:last-child{border-bottom:none}
+  .note-entry .ne-meta{font-size:11px;color:var(--ink-faint);margin-bottom:2px}
+  .note-entry .ne-text{white-space:pre-wrap;word-break:break-word}
+  .panel-c textarea{width:100%;padding:9px 11px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;resize:vertical;font-family:inherit}
+  .p-add{margin-top:8px;display:flex;justify-content:flex-end;gap:8px}
+  .ant-line{font-size:13px;margin-bottom:6px;word-break:break-word}
+  .ant-line b{font-weight:600}
+
+  /* ---------- Exámenes y resultados ---------- */
+  .cat-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+  .cat-chip{border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer}
+  .cat-chip:hover{border-color:var(--ink-faint);color:var(--ink)}
+  .cat-chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .res-add{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;background:var(--surface-2)}
+
+  /* ===================== Tema azul tipo MasterKey ===================== */
+  /* Barra blanca, igual que en la app del paciente. Un bloque de color arriba
+     de todo, ocho horas por día, cansa y no aporta nada. */
+  .topbar{background:var(--surface);color:var(--ink)}
+  .topbar .clinic{color:var(--ink)}
+  .topbar .clinic-sub{color:var(--ink-faint)}
+  .topbar .who{color:var(--ink-soft)}
+  .topbar .mark{background:var(--primary-tint)}
+  .topbar .mark svg{color:var(--primary)}
+  .topbar .btn-ghost{color:var(--ink-soft)}
+  .topbar .btn-ghost:hover{background:var(--surface-2);color:var(--ink)}
+  .module-nav{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28)}
+  .mod-btn{color:rgba(255,255,255,.82)}
+  .mod-btn:hover{color:#fff}
+  .mod-btn.active{background:#fff;color:var(--primary)}
+  /* cabeceras de panel: azul claro con texto azul oscuro (estilo MasterKey) */
+  .panel-h{background:var(--primary-tint);color:var(--primary-dark)}
+  .panel-h .ph-btn{background:var(--primary);color:#fff}
+  .panel-h .ph-btn:hover{background:var(--primary-dark)}
+
+  /* Ficha de urgencia: toda la ficha scrollea, con la barra a la derecha */
+  #er-ficha .ff-body{padding:12px 14px 40px}
+
+  /* selector crear/unirse en el registro */
+  .join-toggle{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:3px;margin-bottom:16px}
+  .jt-btn{flex:1;border:none;background:transparent;padding:8px;border-radius:7px;font-weight:600;font-size:13px;color:var(--ink-soft);cursor:pointer}
+  .jt-btn.active{background:var(--surface);color:var(--primary);border:1px solid var(--border)}
+
+  /* Ficha del internado: toda la ficha scrollea, con la barra a la derecha */
+  #adm-ficha{position:fixed;inset:0;z-index:45;background:var(--bg);overflow:auto;display:none}
+  #adm-ficha.show{display:block}
+  #adm-ficha .ff-body{padding:12px 14px 40px}
+
+  /* ===== Panel de administración ===== */
+  .adm-tabbar{display:flex;gap:2px;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;flex:none}
+  .adm-layout{flex:1;display:flex;min-height:0;overflow:hidden}
+  .adm-sidebar{width:210px;flex:none;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+  .adm-content{flex:1;overflow:auto;padding:16px 18px;min-width:0}
+  .adm-tb{border:none;background:transparent;padding:10px 14px;font-weight:600;font-size:13px;color:var(--ink-soft);cursor:pointer;border-radius:8px;text-align:left;white-space:nowrap;width:100%}
+  /* Insignia del menú lateral: en línea, para no empujar el texto del botón */
+  .adm-badge{display:inline-block;background:var(--danger);color:#fff;font-size:11px;font-weight:700;
+             min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 6px;
+             text-align:center;vertical-align:middle;margin-left:6px}
+  .adm-tb.active .adm-badge{background:var(--primary);color:#fff}
+  /* Acciones de la tabla de accesos al portal */
+  .pl-acciones{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .pl-acciones .btn{white-space:nowrap}
+  .adm-tb:hover{color:var(--ink);background:var(--surface-2)}
+  .adm-tb.active{color:var(--primary);background:transparent}
+  .join-code-box{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--primary-tint);border:1px solid var(--primary);border-radius:10px;padding:12px 16px;margin:12px 0}
+  .join-code{font-family:monospace;font-size:24px;font-weight:700;letter-spacing:3px;color:var(--primary-dark)}
+  .role-chips{display:flex;flex-wrap:wrap;gap:7px}
+  .role-chip{background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:5px 14px;font-size:13px;color:var(--ink);font-weight:500}
+  .urole-sel{border:1px solid var(--border-strong);border-radius:6px;padding:5px 8px;font-size:12.5px;font-family:inherit;background:#fff;cursor:pointer}
+  /* Impresión de cuenta médica */
+  .cta-print{width:100%;border-collapse:collapse;margin-top:14px;font-size:12.5px}
+  .cta-print th{text-align:left;padding:8px 10px;border-bottom:2px solid #333;font-size:11px;text-transform:uppercase}
+  .cta-print td{padding:7px 10px;border-bottom:1px solid #e5e5e5}
+  .cta-print .cta-cat-row td{background:var(--primary);color:#fff;font-weight:700;font-size:11.5px;text-transform:uppercase}
+  .cta-print .cta-sub-row td{background:var(--primary-tint);font-size:12px}
+  .cta-print .cta-total-row td{background:var(--primary);color:#fff;font-weight:700;font-size:15px;padding:10px}
+  .cta-cat{background:var(--primary);color:#fff;font-weight:700;font-size:12px;padding:6px 12px;border-radius:6px 6px 0 0;text-transform:uppercase}
+  .cta-total-line{display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);border-top:2px solid var(--ink);color:var(--ink);font-weight:700;font-size:17px;padding:12px 16px;border-radius:8px;margin-top:8px}
+  /* Barra de paquetes (recetas / plantillas) */
+  .pkg-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:8px 0;margin-bottom:10px;border-bottom:1px dashed var(--border)}
+  .pkg-bar-label{font-size:12px;font-weight:700;color:var(--primary-dark)}
+  .pkg-bar-empty{font-size:12px;color:var(--ink-faint)}
+  .pkg-chip{display:inline-flex;align-items:center;gap:5px;background:var(--primary-tint);border:1px solid var(--primary);color:var(--primary-dark);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
+  .pkg-chip:hover{background:var(--accent-tint)}
+  .pkg-chip-add{background:var(--primary-tint);border-color:var(--primary);color:var(--primary-dark)}
+  .pkg-chip-add:hover{background:var(--accent-tint)}
+  .pkg-chip-x{color:var(--danger);font-weight:800;font-size:14px;line-height:1}
+  @media(max-width:760px){ .adm-layout{flex-direction:column} .adm-sidebar{width:auto;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--border)} }
+  .btn-quick{border:1px solid var(--border-strong);background:var(--surface);color:var(--ink-soft);padding:7px 11px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer}
+  .btn-quick:hover{background:var(--surface-2);color:var(--ink)}
+  .audit-table{width:100%;border-collapse:collapse;font-size:13px}
+  .audit-table th{text-align:left;padding:10px 14px;background:var(--primary-tint);color:var(--primary-dark);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.02em;position:sticky;top:0}
+  .audit-table td{padding:9px 14px;border-top:1px solid var(--border)}
+  .audit-table tr:hover td{background:var(--surface-2)}
+  .role-badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:100px;background:var(--accent-tint);color:var(--accent)}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px}
+  .kpi-label{font-size:11.5px;color:var(--ink-soft);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+  .kpi-value{font-family:var(--font-display);font-size:27px;font-weight:700;margin-top:6px;line-height:1;color:var(--ink)}
+  .kpi-sub{font-size:12px;color:var(--ink-faint);margin-top:5px}
+  .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .card-h{padding:11px 15px;border-bottom:1px solid var(--border);font-family:var(--font-display);font-weight:600;font-size:13.5px}
+  .card-c{padding:14px 15px}
+  .hbar-row{display:grid;grid-template-columns:110px 1fr 74px;align-items:center;gap:10px;margin-bottom:8px;font-size:12.5px}
+  .hbar-track{background:var(--surface-2);border-radius:6px;height:20px;overflow:hidden}
+  .hbar-fill{height:100%;border-radius:6px;background:var(--primary);min-width:2px}
+  .hbar-val{text-align:right;font-weight:600}
+  .vbars{display:flex;align-items:flex-end;gap:2px;height:120px;padding-top:6px}
+  .vbar{flex:1;background:var(--primary);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}
+  .vbars-x{display:flex;justify-content:space-between;font-size:10px;color:var(--ink-faint);margin-top:4px}
+  .caja-row{display:grid;grid-template-columns:88px 1fr auto auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+  .caja-row:last-child{border-bottom:none}
+  .caja-amt{font-weight:700;font-variant-numeric:tabular-nums}
+  .caja-in{color:#1c7a4a}.caja-out{color:var(--danger)}
+  .pt-alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+  .pt-alert{display:flex;gap:10px;align-items:flex-start;padding:10px 13px;border-radius:8px;font-size:13.5px;line-height:1.4}
+  .pt-alert span{font-size:17px;line-height:1;flex:none}
+  .pt-alert-danger{background:#fdeaea;border:1px solid #f3b4b4;color:#a01c1c}
+  .pt-alert-warn{background:#fef4e6;border:1px solid #f3d6a4;color:#8a5a12}
+  .vs-charts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(max-width:640px){ .vs-charts{grid-template-columns:1fr} }
+  .vs-spark{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  .vs-spark-h{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--ink-soft);font-weight:600;margin-bottom:4px}
+  .vs-spark-mm{font-size:11px;color:var(--ink-faint);margin-top:2px}
+  .ctype-pick{display:flex;gap:8px}
+  .ctype-btn{flex:1;padding:11px 10px;border:1px solid var(--border-strong);border-radius:8px;background:#fff;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink-soft);font-family:inherit;transition:.12s}
+  .ctype-btn:hover{border-color:var(--primary)}
+  .ctype-btn.sel{background:var(--primary-tint);border-color:var(--primary);color:var(--primary-dark)}
+  .video-overlay{position:fixed;inset:0;z-index:200;background:#0d0d0f;display:flex;flex-direction:column}
+  .video-bar{height:50px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:600;font-size:14px;flex:none}
+  /* Toques premium */
+  .btn{transition:transform .12s, box-shadow .12s, background .12s}
+  .card{transition:box-shadow .15s, transform .15s}
+  .kpi{transition:transform .15s, box-shadow .15s}
+  .side-btn{transition:background .12s, color .12s}
+  /* Pantalla de bienvenida */
+  .welcome-modal{overflow:hidden}
+  .welcome-hero{background:var(--surface);color:var(--ink);padding:22px 24px;
+    border-bottom:1px solid var(--border)}
+  .welcome-hero::after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;top:-130px;right:-90px}
+  .welcome-greet{font-family:var(--font-display);font-size:26px;line-height:1.2;font-weight:700;position:relative}
+  .welcome-date{font-size:14px;opacity:.85;margin-top:8px;text-transform:capitalize;position:relative}
+  .welcome-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:540px){ .welcome-grid{grid-template-columns:1fr 1fr} }
+  .welcome-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:15px 10px;text-align:center}
+  .wc-num{font-family:var(--font-display);font-size:28px;font-weight:700;line-height:1}
+  .wc-lab{font-size:11.5px;color:var(--ink-soft);margin-top:5px;font-weight:600}
+  /* Panel de indicaciones (medicamentos/lab/imágenes) */
+  .ind-tabs{display:flex;gap:6px}
+  .ind-tab{flex:1;padding:9px;border:1px solid var(--border-strong);border-radius:8px;background:#fff;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink-soft);font-family:inherit}
+  .ind-tab.active{background:var(--primary-tint);border-color:var(--primary);color:var(--primary-dark)}
+  .ind-pane{max-height:56vh;overflow:auto}
+  .ind-group{margin-bottom:10px}
+  .ind-group-h{font-size:11px;font-weight:700;color:var(--primary-dark);text-transform:uppercase;letter-spacing:.03em;margin-bottom:5px;background:var(--primary-tint);padding:3px 8px;border-radius:5px}
+  .ind-chips{display:flex;flex-wrap:wrap;gap:5px}
+  .ind-chip{border:1px solid var(--border-strong);background:var(--surface);border-radius:6px;padding:4px 9px;font-size:12px;color:var(--ink);cursor:pointer;line-height:1.25;transition:.1s;font-family:inherit}
+  .ind-chip:hover{background:var(--accent-tint);border-color:var(--accent);color:var(--accent)}
+  .ind-chip b{color:var(--primary);font-weight:700;margin-left:2px}
+  .ind-chip:hover b{color:var(--accent)}
+  #ind-cart + .ind-tabs .ind-tab{padding:6px 8px;font-size:12px}
+  .modal.mods-wide{max-width:780px}
+  /* Carrito "Indicado en esta atención" */
+  .ind-cart{background:#eef7f0;border:1px solid #bfe0cb;border-radius:10px;padding:10px 12px;margin-bottom:14px}
+  .ind-cart-empty{color:var(--ink-soft);font-size:12.5px;text-align:center;padding:4px 0}
+  .ind-cart-h{font-weight:700;color:#1c7a4a;font-size:13px;margin-bottom:8px}
+  .ind-cart-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+  .ind-cart-lbl{font-size:13px;margin-right:2px}
+  .ind-cart-chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #bfe0cb;border-radius:100px;padding:4px 6px 4px 12px;font-size:12.5px;color:var(--ink)}
+  .ind-cart-chip button{border:none;background:#e5674f;color:#fff;width:18px;height:18px;border-radius:50%;font-size:11px;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
+  .ind-cart-chip button:hover{background:#d0432b}
+  /* Consulta con panel lateral de historial */
+  /* ===== Ajustes de densidad tipo sistema clínico ===== */
+  /* 1. Cabecera más compacta: cada línea de pantalla cuenta en una consulta */
+  .topbar{padding:7px 16px !important;gap:11px !important}
+  .mark-sm{width:34px !important;height:34px !important;border-radius:9px !important}
+  .topbar .brand-name{font-size:15px !important;line-height:1.15}
+  .topbar .brand-sub{font-size:10.5px !important;opacity:.75}
+
+  /* 2. Menú lateral agrupado por área */
+  .side-area{font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+             color:var(--ink-faint);padding:12px 12px 5px;user-select:none}
+  .side-area:first-child{padding-top:4px}
+  .sidebar .side-btn{padding:7px 12px !important;font-size:13px !important}
+  .sidebar .side-group-h{padding:7px 12px !important;font-size:13px !important}
+
+  /* 3. Tablas más densas: ver 20 pacientes de un vistazo, no 8 */
+  .er-table th{padding:6px 9px !important}
+  .er-table td{padding:6px 9px !important;font-size:13px}
+  .audit-table th{padding:7px 12px !important}
+  .audit-table td{padding:6px 12px !important;font-size:13px}
+  .er-table tbody tr:nth-child(even) td{background:rgba(16,24,40,.018)}
+  .er-table tbody tr:hover td{background:var(--primary-tint)}
+
+  /* Estados de la fila por color, para leer la lista sin detenerse */
+  .er-table tr[data-estado] td:first-child{border-left:3px solid transparent}
+  .er-table tr[data-estado="agendada"]   td:first-child{border-left-color:#8b98a6}
+  .er-table tr[data-estado="confirmada"] td:first-child{border-left-color:var(--st-confirmada)}
+  .er-table tr[data-estado="en_sala"]    td:first-child{border-left-color:#a86400}
+  .er-table tr[data-estado="atendida"]   td:first-child{border-left-color:#0f8a4d}
+  .er-table tr[data-estado="no_asistio"] td:first-child{border-left-color:#c62828}
+  .er-table tr[data-estado="cancelada"]  td:first-child{border-left-color:#c62828;opacity:.6}
+
+  /* ===== Farmacia ===== */
+  .f-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+  .fk{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .fk-n{font-size:24px;font-weight:800;line-height:1.1}
+  .fk-t{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+  .f-art{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--border-strong);
+         border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  .f-art.ojo{border-left-color:#d9a441}
+  .f-art.mal{border-left-color:#c0392b}
+  .f-art-h{display:flex;align-items:flex-start;gap:12px}
+  .f-art-n{font-weight:700;font-size:14.5px}
+  .f-art-s{font-size:12px;color:var(--ink-soft);margin-top:1px}
+  .f-art-total{margin-left:auto;text-align:right}
+  .f-art-total .n{font-size:22px;font-weight:800;line-height:1}
+  .f-art-total .t{font-size:11px;color:var(--ink-soft)}
+  .f-lotes{margin-top:9px;display:flex;flex-direction:column;gap:4px}
+  .f-lote{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 8px;
+          background:var(--surface-2);border-radius:6px}
+  .f-lote-v{color:var(--ink-soft)}
+  .f-lote-c{margin-left:auto;font-weight:700}
+  .f-tag{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;white-space:nowrap}
+  .f-tag.mal{background:#fdeaea;color:#a01c1c;margin-left:6px}
+  .f-vacio{font-size:12.5px;color:var(--ink-faint);padding:4px 8px}
+  .f-acciones{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+
+  /* Dosis pediátrica calculada */
+  .rx-ped{margin:2px 0 10px;padding:9px 12px;border-radius:8px;font-size:13px;
+          background:#e7f0ec;border-left:4px solid #14654f;color:#123}
+  .rx-ped.ojo{background:#fff4d6;border-left-color:#b26a00}
+  .rx-ped.mal{background:#fde8e6;border-left-color:#a11;color:#7a0e0e}
+  .rx-ped.gris{background:var(--surface-2);border-left-color:var(--border-strong);color:var(--ink-soft)}
+  .rx-ped-dosis{font-size:15px;font-weight:700;margin-top:3px}
+  .rx-ped-avisos{margin-top:5px;font-size:12.5px;color:#8a5300}
+  .rx-ped.mal .rx-ped-avisos{color:#7a0e0e}
+  .rx-ped-pie{margin-top:6px;font-size:11.5px;opacity:.85;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+
+  /* Sugerencias del vademécum al recetar */
+  .rx-sug{position:absolute;top:100%;left:0;right:0;z-index:60;background:var(--surface);
+          border:1px solid var(--border-strong);border-radius:0 0 10px 10px;
+          box-shadow:var(--shadow-lg);max-height:290px;overflow-y:auto}
+  .rx-sug-item{padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border)}
+  .rx-sug-item:last-child{border-bottom:none}
+  .rx-sug-item:hover{background:var(--primary-tint)}
+  .rx-sug-nom{font-size:14px}
+  .rx-sug-nom b{color:var(--primary-dark)}
+  .rx-sug-via{font-size:11px;font-weight:700;color:var(--ink-soft);border:1px solid var(--border-strong);
+              border-radius:4px;padding:0 4px;margin-left:4px}
+  .rx-sug-sub{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+  .rx-sug-nota{font-size:11.5px;color:#8a5300;margin-top:2px}
+
+  /* Signos vitales de la consulta */
+  .vitals-row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .vit{display:flex;flex-direction:column;gap:3px}
+  .vit>span{font-size:11px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em}
+  .vit input{padding:8px 9px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-size:14px;width:100%}
+  .imc-box{padding:8px 9px;border:1px dashed var(--border-strong);border-radius:var(--radius-sm);
+           font-size:14px;font-weight:700;background:var(--surface-2);color:var(--ink-soft);
+           display:flex;align-items:baseline;gap:5px;min-height:37px}
+  .imc-box small{font-weight:600;font-size:11px}
+  .imc-box[data-cat="ok"]{background:#e6f4ea;border-color:#9ed3b0;border-style:solid;color:#137333}
+  .imc-box[data-cat="bajo"]{background:#e7f0ec;border-color:#a8c9bd;border-style:solid;color:#14654f}
+  .imc-box[data-cat="sobre"]{background:#fff4d6;border-color:#f0d089;border-style:solid;color:#8a5300}
+  .imc-box[data-cat="obes"]{background:#fde8e6;border-color:#f0b3ad;border-style:solid;color:#a11}
+  @media(max-width:820px){ .vitals-row{grid-template-columns:repeat(3,1fr)} }
+  @media(max-width:460px){ .vitals-row{grid-template-columns:repeat(2,1fr)} }
+  .consult-layout{display:grid;grid-template-columns:300px 1fr;gap:0;min-height:100%}
+  .consult-side{background:var(--surface-2);border-right:1px solid var(--border);padding:20px 18px;overflow:auto}
+  .consult-side-h{font-family:var(--font-display);font-weight:700;font-size:16px;color:var(--primary-dark);margin-bottom:12px}
+  .cs-alert{background:#fdeaea;border:1px solid #f3b4b4;color:#a01c1c;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:8px;line-height:1.4}
+  .cs-antec{background:#fef4e6;border:1px solid #f3d6a4;color:#8a5a12;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:12px;line-height:1.4}
+  .cs-label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);margin:14px 0 8px}
+  .cs-list{display:flex;flex-direction:column;gap:8px}
+  .cs-item{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px 12px;cursor:pointer;transition:.12s}
+  .cs-item:hover{border-color:var(--primary);}
+  .cs-date{font-size:11px;color:var(--primary);font-weight:700;margin-bottom:2px}
+  .cs-dx{font-size:13px;font-weight:600;color:var(--ink);line-height:1.3}
+  .cs-reason{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+  .consult-main{padding:24px 28px;overflow:auto;max-width:820px}
+  .consult-body{padding:0 !important}
+  .his-logo{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;font-size:19px;font-weight:700;flex:none}
+  /* Banner del paciente en la atención (estilo MasterKey) */
+  .pt-banner{background:var(--surface);color:var(--ink);border-bottom:1px solid var(--border);padding:14px 20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .ptb-card{min-width:0}
+  .ptb-cardhead{display:flex;align-items:center;gap:12px}
+  .ptb-avatar{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:17px;flex:none}
+  .ptb-name{font-family:var(--font-display);font-weight:700;font-size:19px;line-height:1.1}
+  .ptb-name span{font-size:13px;font-weight:500;opacity:.9}
+  .ptb-meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;margin-top:10px;opacity:.95}
+  .ptb-meta b{font-weight:600;opacity:.8}
+  .ptb-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:7px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .ptb-btn:hover{background:rgba(255,255,255,.28)}
+  .ptb-antec{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;min-width:0}
+  .ptb-antec-h{font-size:12px;font-weight:700;opacity:.85;margin-bottom:5px;text-transform:uppercase;letter-spacing:.03em}
+  .ptb-antec-body{background:#fff;color:var(--ink);border-radius:7px;padding:8px 10px;font-size:12.5px;line-height:1.4;white-space:pre-wrap;flex:1;overflow:auto;max-height:120px}
+  .consult-appt-note{background:var(--primary-tint);color:var(--primary-dark);border-bottom:1px solid var(--primary-tint);padding:9px 20px;font-size:13px;font-weight:500}
+  .consult-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+  .ct-btn{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--primary);color:var(--primary-dark);border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+  .ct-btn span{font-size:15px}
+  .ct-btn:hover{background:var(--primary-tint)}
+  @media(max-width:820px){ .pt-banner{grid-template-columns:1fr} }
+  /* Visor de exámenes del paciente */
+  .pex-card{border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:8px;background:var(--surface)}
+  .pex-date{font-size:11.5px;color:var(--primary);font-weight:700;margin-bottom:5px}
+  .pex-items{display:flex;flex-wrap:wrap;gap:5px}
+  .pex-chip{background:var(--primary-tint);color:var(--primary-dark);border-radius:6px;padding:3px 9px;font-size:12px}
+  .pex-chip em{opacity:.7;font-style:normal}
+  .pex-sub{font-size:12px;color:var(--ink-soft);margin-top:5px}
+  /* Estética de fichas (urgencia / hospitalización) */
+  .ff-body{background:var(--primary)}
+  .panel{;transition:box-shadow .16s, transform .16s}
+  .panel-h{border-left:3px solid var(--primary)}
+  .adm-tab,.ff-tab{border-radius:8px 8px 0 0;transition:background .12s, color .12s}
+  .adm-tab.active,.ff-tab.active{background:var(--primary-tint)}
+  .er-times{background:var(--primary-tint);border-radius:8px;padding:8px 12px}
+  .ant-line{padding:5px 0;border-bottom:1px dashed var(--border)}
+  .ant-line:last-child{border-bottom:none}
+  .hist-badge{display:inline-block;color:#fff;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;margin-right:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.02em}
+  .hist-section{margin-bottom:22px}
+  .hist-section-h{display:flex;align-items:center;justify-content:space-between;font-family:var(--font-display);font-weight:700;font-size:15px;padding:6px 0 6px 12px;border-left:4px solid;margin-bottom:10px}
+  .hist-count{background:var(--surface-2);color:var(--ink-soft);font-size:12px;font-weight:700;border-radius:100px;padding:2px 10px;font-family:var(--font-sans)}
+  .hm-table{width:100%;border-collapse:collapse;font-size:12px}
+  .hm-table td{padding:4px 5px;border-bottom:1px solid var(--border);vertical-align:top}
+  .hm-table th{text-align:left;padding:4px 5px;vertical-align:bottom}
+  .hm-table .ht-date{color:var(--ink-soft);white-space:nowrap}
+  .hm-table .ht-med{color:var(--ink-soft)}
+  .hm-badge{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;color:#fff;font-size:10px;font-weight:800;border-radius:5px}
+  /* Barra roja de emergencia (estilo MasterKey) */
+  .er-alertbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#e03b3b;color:#fff;border-radius:8px;padding:8px 14px;margin-bottom:12px;flex-wrap:wrap}
+  .er-alertbar-l{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.02em}
+  .er-alert-ico{font-size:17px}
+  .er-alertbar-r{display:flex;gap:8px}
+  .er-alertbtn{background:#fff;color:#c62828;border:none;border-radius:6px;padding:6px 14px;font-weight:600;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .er-alertbtn:hover{background:#ffeaea}
+  .er-toggle{position:relative;display:inline-block;width:38px;height:20px}
+  .er-toggle input{opacity:0;width:0;height:0}
+  .er-toggle-sl{position:absolute;inset:0;background:rgba(255,255,255,.35);border-radius:999px;transition:.2s;cursor:pointer}
+  .er-toggle-sl:before{content:"";position:absolute;height:14px;width:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .er-toggle input:checked + .er-toggle-sl{background:rgba(255,255,255,.55)}
+  .er-toggle input:checked + .er-toggle-sl:before{transform:translateX(18px)}
+  /* Contadores Interconsultas / Cirugías */
+  .er-counters{display:flex;gap:10px;margin-bottom:12px}
+  .er-counter{flex:1;display:flex;align-items:center;gap:8px;background:#fbe9e2;border:1px solid #f3c9b8;border-radius:8px;padding:8px 12px}
+  .er-counter-l{flex:1;font-weight:700;color:#c85a3a;font-size:13px}
+  .er-counter-n{font-family:var(--font-display);font-weight:700;font-size:18px;color:#b0492c}
+  .er-counter-add{width:26px;height:26px;border:none;background:#e8825f;color:#fff;border-radius:6px;font-size:17px;font-weight:700;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center}
+  .er-counter-add:hover{background:#d96f4c}
+  /* Ventana emergente estilo MasterKey */
+  .mk-modal{max-width:920px;padding:0;overflow:hidden;border-radius:6px}
+  .mk-head{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:2px solid var(--primary-tint);padding:14px 18px}
+  .mk-head span{color:var(--primary-dark);font-family:var(--font-display);font-weight:700;font-size:18px}
+  .mk-x{background:#e8683f;color:#fff;border:none;width:30px;height:30px;border-radius:4px;font-size:15px;font-weight:700;cursor:pointer;line-height:1}
+  .mk-x:hover{background:#d5552e}
+  .mk-body{padding:16px 20px 20px;max-height:74vh;overflow:auto}
+  .mk-label{font-weight:600;color:#333;font-size:13.5px;margin:6px 0 5px}
+  .mk-select{border:1px solid #cfd3ca;border-radius:4px;padding:9px 12px;background:#fafcfe;color:#333;font-size:13.5px;margin-bottom:6px}
+  .mk-ta{width:100%;border:1px solid #2b2b2b;border-radius:3px;padding:10px 12px;font-family:inherit;font-size:14px;box-sizing:border-box;resize:vertical;min-height:180px;outline:none}
+  .mk-ta:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(21,101,160,.12)}
+  .mk-actions{display:flex;align-items:center;gap:18px;margin:14px 0}
+  .mk-radio{display:flex;align-items:center;gap:5px;font-size:13px;color:#333;cursor:pointer}
+  .mk-save{margin-left:auto;background:#fff;border:1.5px solid var(--primary);color:var(--primary-dark);font-weight:700;border-radius:4px;padding:9px 60px;font-size:13.5px;cursor:pointer;font-family:inherit}
+  .mk-save:hover{background:var(--primary-tint)}
+  .mk-tablewrap{border-top:1px solid var(--primary-tint);padding-top:6px}
+  .mk-table{width:100%;border-collapse:collapse;font-size:13px}
+  .mk-table thead th{color:var(--primary-dark);font-weight:700;text-align:left;padding:8px 8px;border-bottom:1px solid var(--primary-tint);font-size:13px}
+  .mk-table tbody td{padding:8px 8px;border-bottom:1px solid #eef3f8;vertical-align:top;color:#333}
+  .mk-table .mk-nowrap{white-space:nowrap}
+  .mk-table .mk-desc{white-space:pre-wrap;line-height:1.4}
+  .mk-del{color:#c62828;cursor:pointer;font-size:15px;text-decoration:none}
+  /* Barra de accesos rápidos estilo MasterKey */
+  .mk-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .mk-tbtn{width:36px;height:33px;background:#fff;border:1px solid var(--primary);border-radius:5px;color:var(--primary);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+  .mk-tbtn:hover{background:var(--primary-tint)}
+  .mk-tbtn svg{width:18px;height:18px}
+  .mk-tbtn-del{border-color:#e57373;color:#d9463b}
+  .mk-tbtn-del:hover{background:#fdeceb}
+  .mk-fin{background:#fff;border:1px solid #e8683f;color:#e8683f;font-weight:700;border-radius:5px;padding:7px 15px;cursor:pointer;font-family:inherit;font-size:13px;white-space:nowrap;flex:none}
+  .mk-fin:hover{background:#fff0ec}
+  /* Escalas de enfermería (Downton/Braden) */
+  .scales-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .scale-card{border:1px solid var(--border);border-radius:9px;padding:10px;text-align:center;background:var(--surface)}
+  .scale-name{font-size:11.5px;font-weight:700;color:var(--ink-soft);margin-bottom:4px}
+  .scale-val{font-family:var(--font-display);font-size:26px;font-weight:700;color:var(--primary-dark);line-height:1}
+  .scale-risk{font-size:11px;font-weight:700;margin-top:3px}
+  .scale-date{font-size:10px;color:var(--ink-faint);margin-top:2px}
+  /* Menú enfermería (menú lateral) */
+  .menuenf-layout{display:grid;grid-template-columns:230px 1fr;gap:14px}
+  .menuenf-side{display:flex;flex-direction:column;gap:4px}
+  .menuenf-item{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--ink);cursor:pointer;font-family:inherit;transition:.1s}
+  .menuenf-item:hover{background:var(--primary-tint);border-color:var(--primary)}
+  .menuenf-item.active{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600}
+  .menuenf-content{min-height:300px}
+  .fb-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .fb-card{border-radius:9px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:3px}
+  .fb-card span{font-size:11.5px;font-weight:600;opacity:.85}
+  .fb-card b{font-family:var(--font-display);font-size:20px}
+  .fb-in{background:#eaf7ef;color:#1c7a4a}
+  .fb-out{background:#fdeee7;color:#c85a3a}
+  .fb-bal{background:var(--primary-tint);color:var(--primary-dark)}
+  /* Sub-pestañas (Evolución médica) */
+  .sub-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;border-bottom:2px solid var(--border)}
+  .sub-tab{background:none;border:none;border-bottom:3px solid transparent;padding:8px 14px;font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer;font-family:inherit;margin-bottom:-2px}
+  .sub-tab:hover{color:var(--primary)}
+  .sub-tab.active{color:var(--primary-dark);border-bottom-color:var(--primary)}
+  /* Acceso: tarjeta centrada sobre el fondo de marca.
+     Este bloque pisa con !important a los tokens, así que lo que se escriba acá
+     hay que mantenerlo a mano. El botón estaba en un verde lima suelto que no
+     era de la paleta; va el verde de marca, igual que todos los botones. */
+  #auth{background:var(--bg) !important}
+  .auth-hero{display:none !important}
+  .auth-right{width:100% !important;flex:1 1 100% !important;display:flex !important;align-items:center !important;justify-content:center !important;padding:20px !important}
+  .auth-card{margin:0 auto !important;box-shadow:none !important;border-radius:var(--radius) !important}
+  #li-btn,#su-btn{background:var(--primary) !important;border-color:var(--primary) !important;color:#f2f5f0 !important}
+  #li-btn:hover,#su-btn:hover{background:var(--primary-dark) !important;border-color:var(--primary-dark) !important}
+  .auth-card .brand .mark{background:var(--primary) !important;color:#fff !important}
+  /* Categorizador ESI */
+  .esi-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .esi-btn{border:2px solid var(--e);background:var(--surface);color:var(--e);border-radius:10px;padding:12px 6px;font-family:var(--font-display);font-weight:700;font-size:15px;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center;transition:.12s}
+  .esi-btn span{font-family:var(--font-sans);font-size:10.5px;font-weight:600;color:var(--ink-soft)}
+  .esi-btn:hover{background:var(--e);color:#fff}
+  .esi-btn:hover span{color:#fff}
+  .esi-btn.sel{background:var(--e);color:#fff}
+  .esi-btn.sel span{color:#fff}
+  @media(max-width:820px){ .consult-layout{grid-template-columns:1fr} .consult-side{border-right:none;border-bottom:1px solid var(--border);max-height:230px} }
+
+  /* ===================== Ajuste visual ===================== */
+  :root{
+    --radius:12px; --radius-sm:8px;
+  }
+  /* Pestañas de módulo planas en la barra azul (tipo MasterKey) */
+  .module-nav{background:transparent!important;border:none!important;border-radius:0!important;padding:0!important;gap:2px;margin-left:12px}
+  .mod-btn{border-radius:6px 6px 0 0!important;padding:9px 16px;font-size:13px}
+  .topbar .mod-btn{color:var(--ink-soft)}
+  .topbar .mod-btn:hover{background:var(--surface-2);color:var(--ink)}
+  .topbar .mod-btn.active{background:var(--primary-tint)!important;color:var(--primary)!important}
+  
+  /* Encabezados de tablas y tarjetas en celeste con texto azul */
+  .er-table th{background:var(--primary-tint)!important;color:var(--primary-dark)!important;border-bottom:1px solid var(--border-strong)}
+  .vs-table th{background:var(--primary-tint);color:var(--primary-dark)}
+  .card-h{background:var(--primary-tint);color:var(--primary-dark)}
+  .list-row .lr-title,.hist-dx{color:var(--ink)}
+  /* Panel de fichas y barra del paciente con acento azul */
+  .panel-h{border-bottom:1px solid var(--border-strong)}
+  .ff-header{border-bottom:2px solid var(--primary)}
+  /* KPIs con número azul */
+  .kpi-value{color:var(--primary-dark)}
+  /* Modales: cabecera con leve tinte azul */
+  .modal-head{background:var(--surface);border-bottom:1px solid var(--border)}
+  .modal-head h2{color:var(--ink)}
+  .modal-head .clinic-sub{color:var(--ink-faint)}
+  .modal-head .close-x{color:var(--ink-soft);opacity:1}
+  .modal-head .close-x:hover{background:var(--surface-2);color:var(--ink)}
+  .modal-head h2{color:var(--primary-dark)}
+  /* Tarjetas del dashboard con profundidad suave; paneles densos planos */
+  .kpi,.card{border-color:var(--border)}
+  .esi-chip,.panel{box-shadow:none}
+
+  /* ===== Barra lateral de módulos (tipo inicio MasterKey) ===== */
+  .app-body{display:flex;flex:1;min-height:0}
+  .sidebar{width:186px;flex:none;background:var(--surface);border-right:1px solid var(--border);padding:10px 8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+  .app-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+  .side-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;background:transparent;padding:10px 12px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--ink-soft);cursor:pointer;transition:.12s}
+  .side-btn:hover{background:var(--surface-2);color:var(--ink)}
+  .side-btn.active{background:var(--primary-tint);color:var(--primary-dark)}
+  .side-btn .si,.side-group-h .sgi{display:inline-flex;flex:none;color:currentColor;opacity:.9}
+  .side-btn .si svg,.side-group-h .sgi svg{width:18px;height:18px}
+  .side-btn.active .si{opacity:1}
+  .side-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:11px;font-weight:700;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
+  /* Campana de pagos: rojo, porque hay alguien esperando del otro lado. */
+  #campana-pagos{position:relative;padding:7px 11px;font-size:15px;line-height:1}
+  .campana-n{position:absolute;top:1px;right:2px;background:var(--danger);color:#fff;
+    font-size:10.5px;font-weight:800;min-width:17px;height:17px;border-radius:9px;
+    display:grid;place-items:center;padding:0 4px;font-family:var(--font-ui)}
+  @media (prefers-reduced-motion: no-preference){
+    #campana-pagos:not(.hidden) .campana-n{animation:latir 2.2s ease-in-out infinite}
+  }
+  @keyframes latir{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+  /* Control médico */
+  /* Banda del hilo: dice bajo qué regla se conversa y ofrece cerrar. */
+  .ctrl-banda{display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:var(--radius-sm);
+    background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px}
+  .ctrl-banda.abierta{border-left:3px solid var(--atencion);background:#fff}
+  .ctrl-banda b{display:block;font-size:13px;font-weight:700}
+  .ctrl-banda span{display:block;font-size:12px;color:var(--ink-soft);margin-top:1px}
+  .ctrl-banda button{margin-left:auto;flex:none}
+  .cb-examen{margin-top:6px;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.18);
+    font-size:12px;font-weight:600}
+  .cbub.pac .cb-examen{background:var(--surface-2);border:1px solid var(--border)}
+  .ctrl-tabs{display:flex;gap:8px;margin-bottom:14px}
+  .ctrl-tab{border:1px solid var(--border-strong,#cfd3ca);background:#fff;color:var(--ink-soft);border-radius:999px;padding:8px 16px;font-weight:600;font-size:13.5px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .ctrl-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .ctab-count{background:var(--danger);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
+  .ctrl-tab.active .ctab-count{background:#fff;color:var(--primary)}
+  .conv-item{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:9px;cursor:pointer;transition:.1s}
+  .conv-item:hover{border-color:var(--primary);}
+  .conv-item.unread{background:#f4faff;border-color:var(--primary)}
+  .conv-av{width:46px;height:46px;border-radius:50%;background:var(--primary-tint);color:var(--primary-dark);display:grid;place-items:center;font-weight:700;flex:none;font-size:15px}
+  .conv-main{flex:1;min-width:0}
+  .conv-name{font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:8px}
+  .conv-last{font-size:13px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .conv-time{font-size:11.5px;color:var(--ink-faint);flex:none}
+  .conv-dot{width:10px;height:10px;border-radius:50%;background:var(--danger);flex:none}
+  .sol-item{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:9px}
+  .sol-item .s-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .sol-kind{font-weight:700;font-size:14px}
+  .sol-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+  .sol-actions .btn{padding:6px 12px;font-size:12.5px}
+  .req-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}
+  .req-badge.pendiente{background:#fff4e0;color:#b5761a}
+  .req-badge.en_proceso{background:var(--primary-tint);color:var(--primary-dark)}
+  .req-badge.resuelto{background:#eafaf1;color:#1f8f5f}
+  .req-badge.rechazado{background:#fdecec;color:var(--danger)}
+  /* Split chat + antecedentes */
+  .ctrl-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .ctrl-chat-col,.ctrl-antec-col{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .ctrl-col-h{background:var(--primary-tint);color:var(--primary-dark);font-weight:700;font-size:13.5px;padding:11px 15px;border-bottom:1px solid var(--border)}
+  .ctrl-chat-body{min-height:340px;max-height:460px;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:9px;background:#f7fafc}
+  .cbub{max-width:82%;padding:9px 13px;border-radius:var(--radius);font-size:13.5px;line-height:1.45}
+  .cbub.pac{align-self:flex-start;background:#fff;border:1px solid var(--border);border-bottom-left-radius:4px}
+  .cbub.med{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+  .cbub .cb-meta{font-size:10.5px;opacity:.7;margin-top:3px;text-align:right}
+  .ctrl-chat-input{display:flex;gap:8px;padding:11px;border-top:1px solid var(--border)}
+  .ctrl-chat-input input{flex:1;padding:11px 13px;border:1.5px solid var(--border);border-radius:999px;font-family:inherit;font-size:14px}
+  .ctrl-chat-input input:focus{outline:none;border-color:var(--primary)}
+  .ctrl-antec-body{padding:15px;max-height:520px;overflow-y:auto}
+  .antec-block{margin-bottom:15px}
+  .antec-block h4{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--accent);margin-bottom:7px}
+  .antec-row{font-size:13.5px;color:var(--ink-soft);line-height:1.55;margin-bottom:3px}
+  .antec-row b{color:var(--ink)}
+  .antec-visit{border-left:3px solid var(--primary-tint);padding:3px 0 3px 11px;margin-bottom:9px}
+  .antec-visit .av-top{font-weight:600;font-size:13.5px}
+  @media(max-width:820px){ .ctrl-split{grid-template-columns:1fr} }
+  .side-group{margin-bottom:2px}
+  .side-group-h{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;background:transparent;padding:10px 12px;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--ink);cursor:pointer;transition:.12s}
+  .side-group-h:hover{background:var(--surface-2)}
+  .sg-arrow{font-size:10px;transition:transform .15s;color:var(--ink-soft)}
+  .side-group.collapsed .sg-arrow{transform:rotate(-90deg)}
+  .side-group.collapsed .side-group-body{display:none}
+  .side-group-body{padding-left:8px}
+  @media(max-width:640px){
+    .app-body{flex-direction:column}
+    .sidebar{width:auto;flex-direction:row;overflow-x:auto;overflow-y:visible;border-right:none;border-bottom:1px solid var(--border);padding:6px 8px}
+    .side-btn{width:auto;white-space:nowrap;padding:8px 12px}
+    .side-group{display:flex}
+    .side-group-h{display:none}
+    .side-group-body{padding-left:0;display:flex;gap:2px}
+  }
+
+  /* ===== Ficha de urgencia estilo MasterKey: barra del paciente + 3 columnas ===== */
+  .pt-bar{align-items:stretch;gap:12px;padding:8px 14px}
+  .pt-photo{width:44px;height:44px;border-radius:8px;background:var(--primary-tint);display:flex;align-items:center;justify-content:center;color:var(--primary);flex:none;align-self:center}
+  .pt-grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 22px;align-content:center;font-size:12.5px;min-width:0}
+  .pt-grid > div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pt-grid span{color:var(--ink-soft);font-weight:600;margin-right:6px}
+  .pt-grid b{color:var(--ink)}
+  .ff-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:start}
+  .ff-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+  @media(max-width:1100px){ .ff-cols{grid-template-columns:1fr} }
+  .dest-radios{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-bottom:8px}
+  .dest-opt{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .dest-opt input{accent-color:var(--primary)}
+
+  /* Historial agrupado por servicio */
+  .hist-sec{margin-bottom:12px}
+  .hist-sec-h{background:var(--primary-tint);color:var(--primary-dark);font-weight:600;font-size:11.5px;padding:5px 8px;border-radius:5px;margin-bottom:4px}
+  .hist-table{width:100%;border-collapse:collapse;font-size:12px}
+  .hist-table td{padding:4px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+  .hist-table tr:last-child td{border-bottom:none}
+  .hist-table .ht-date{white-space:nowrap;color:var(--ink-soft)}
+  .hist-table .ht-med{color:var(--ink-soft);font-size:11px}
+
+  /* Pestañas de la ficha de hospitalización (tipo MasterKey) */
+  .adm-tabs,.ff-tabs{display:flex;gap:2px;padding:0 12px;background:var(--surface);border-bottom:1px solid var(--border);flex:none;overflow-x:auto}
+  .adm-tab,.ff-tab{border:none;background:transparent;padding:9px 16px;font-weight:600;font-size:13px;color:var(--ink-soft);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+  .adm-tab:hover,.ff-tab:hover{color:var(--ink)}
+  .adm-tab.active,.ff-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+  .seg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+  .seg-grid .field{margin:0}
+  .ex-toggle{display:flex;gap:16px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+
+  /* Iconos del encabezado (RX, laboratorio) tipo MasterKey */
+  .icon-btn2{width:34px;height:34px;border:1px solid var(--border-strong);background:var(--surface);border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:var(--primary);cursor:pointer;flex:none;padding:0}
+  .icon-btn2:hover{background:var(--primary-tint);border-color:var(--primary)}
+
+  /* Catálogo de exámenes */
+  .exam-catalog{display:flex;flex-wrap:wrap;gap:6px;max-height:170px;overflow-y:auto;padding:9px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm)}
+  .exam-pick{border:1px solid var(--border-strong);background:var(--surface);border-radius:var(--radius);padding:5px 11px;font-size:12.5px;color:var(--ink);cursor:pointer;line-height:1.2}
+  .exam-pick:hover{background:var(--primary-tint);border-color:var(--primary);color:var(--primary-dark)}
+
+  /* Documentos del paciente */
+  .doc-up{background:var(--surface-2);border:1px dashed var(--border-strong);border-radius:var(--radius-sm);padding:16px}
+  .doc-file{display:flex;align-items:center;gap:12px;padding:10px 13px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;background:var(--surface)}
+  .doc-file .df-ic{font-size:22px;flex:none;line-height:1}
+  .doc-file .df-main{flex:1;min-width:0}
+  .doc-file .df-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .doc-file .df-sub{font-size:12px;color:var(--ink-soft)}
+
+  /* Agendamiento */
+  .ag-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+  .ag-row{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;background:var(--surface)}
+  .ag-row .ag-main{flex:1;min-width:0}
+  .ag-row .ag-name{font-weight:600;font-size:14.5px}
+  .ag-row .ag-sub{font-size:12.5px;color:var(--ink-soft)}
+  /* ===================== Paleta MasterKey: blanco + celeste + azul ===================== */
+  /* Íconos del menú en azul uniforme (estilo MasterKey) */
+  .side-btn .si, .side-group-h .sgi{color:var(--primary)}
+  .side-btn.active{color:var(--primary-dark);background:var(--primary-tint)}
+  .side-btn.active .si{color:var(--primary-dark)}
+  /* Encabezados de paneles y tarjetas: barra CELESTE con texto AZUL (MasterKey) */
+  .panel-h{background:var(--primary-tint);color:var(--primary-dark);font-weight:700}
+  .card-h{background:var(--primary-tint);color:var(--primary-dark);border-left:none;border-bottom:1px solid var(--border-strong);font-family:var(--font-display);font-weight:700;font-size:13px}
+  /* KPIs con acento azul (uniforme) */
+  .kpi{border-top:3px solid var(--primary)}
+  .kpi-value{font-family:var(--font-display);color:var(--primary-dark)}
+  /* Pestañas de administración activas en azul */
+  .adm-tb.active{color:var(--primary);border-bottom-color:var(--primary)}
+  .btn-quick:hover{background:var(--primary-tint);color:var(--primary-dark);border-color:var(--primary)}
+  .topbar .clinic{font-family:var(--font-display);font-weight:700;letter-spacing:-.01em}
+  /* Cabecera de las fichas (urgencia/hospitalización) en AZUL OSCURO como MasterKey */
+  /* Sobre el azul todo va en blanco: con --ink/--ink-soft (azules oscuros) los rótulos no se leían. */
+  .ff-header.pt-bar{background:var(--primary);border-bottom:none;color:#fff}
+  .ff-header.pt-bar .pt-grid{color:#fff}
+  .ff-header.pt-bar .pt-grid span{color:rgba(255,255,255,.72)}
+  .ff-header.pt-bar .pt-grid b{color:#fff}
+  .ff-header.pt-bar .pt-photo{background:rgba(255,255,255,.18);color:#fff}
+  .ff-header.pt-bar .icon-btn,.ff-header.pt-bar .icon-btn2{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.45)}
+  .ff-header.pt-bar .icon-btn:hover,.ff-header.pt-bar .icon-btn2:hover{background:rgba(255,255,255,.3)}
+  .ff-header.pt-bar .btn-ghost{color:#fff;border-color:rgba(255,255,255,.45)}
+  .ff-header.pt-bar .btn-ghost:hover{background:rgba(255,255,255,.15)}
+  /* Sub-pestañas (Evolución médica, Epicrisis) apoyadas directo sobre el fondo azul de la ficha */
+  .ff-body .sub-tabs{border-bottom-color:rgba(255,255,255,.3)}
+  .ff-body .sub-tab{color:rgba(255,255,255,.75)}
+  .ff-body .sub-tab:hover{color:#fff}
+  .ff-body .sub-tab.active{color:#fff;border-bottom-color:#fff}
+
+/* ---------- Chat en vivo: lo que llega entra suave, nada parpadea (2026-10-20) ---------- */
+.burbuja-enter-active{transition:opacity .25s ease-out,transform .3s cubic-bezier(.2,.9,.3,1.15)}
+.burbuja-enter-from{opacity:0;transform:translateY(8px) scale(.98)}
+.cbub.pac.burbuja-enter-active{transform-origin:left bottom}
+.cbub.med.burbuja-enter-active{transform-origin:right bottom}
+.conv-move{transition:transform .3s ease}
+.conv-enter-active{transition:opacity .25s ease-out,transform .25s ease-out}
+.conv-enter-from{opacity:0;transform:translateY(-6px)}
+.conv-item.unread{transition:background .4s,border-color .4s}
+.side-badge.latido{animation:badge-latido .9s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes badge-latido{0%{transform:scale(1)}30%{transform:scale(1.35)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .burbuja-enter-active,.conv-move,.conv-enter-active{transition:opacity .15s}
+  .burbuja-enter-from,.conv-enter-from{transform:none}
+  .side-badge.latido{animation:none}
+}

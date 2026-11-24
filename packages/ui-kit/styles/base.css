@@ -1,0 +1,43 @@
+/* Base de marca (SPRINT_DISENO.md Fase 0) sobre el reset original de
+   index.html:43-61 (T0.7b). Se preserva el patrón de composición
+   `class="btn btn-primary"` que ya usan ~200 call-sites en apps/staff —
+   solo se actualizan colores/radio/tipografía a la spec de marca
+   (ver 05-componentes-ui.md). Alto y padding de los botones NO se
+   normalizan todavía a 48px/40px: la mayoría de los usos hoy son
+   controles chicos en tablas/toolbars densas y forzar la altura de
+   marca ahí rompería esas pantallas — queda para una tarea aparte,
+   pantalla por pantalla. */
+
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:var(--font-ui);color:var(--ink);background:var(--bg);
+    -webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45}
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit;font-size:13.5px;box-sizing:border-box}
+
+  /* ---------- Botones ---------- */
+  .btn{border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);
+    padding:9px 14px;border-radius:var(--radius);font-family:var(--font-display);font-weight:600;
+    transition:.12s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .btn:hover{border-color:var(--primary);background:var(--surface-2)}
+  .btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-dark);border-color:var(--primary-dark)}
+  .btn-secondary{background:transparent;border:1.5px solid var(--primary);color:var(--primary)}
+  .btn-secondary:hover{background:var(--primary-tint)}
+  .btn-tertiary{background:var(--primary-tint);border-color:var(--primary-tint);color:var(--primary);
+    border-radius:var(--radius-sm);font-weight:500}
+  .btn-tertiary:hover{background:var(--accent-tint);border-color:var(--accent-tint)}
+  .btn-destructive{background:var(--danger-tint);border-color:var(--danger-tint);color:var(--danger)}
+  .btn-destructive:hover{filter:brightness(.97)}
+  .btn-ghost{border-color:transparent;background:transparent;color:var(--ink-soft);font-weight:500}
+  .btn-ghost:hover{background:var(--surface-2);color:var(--ink)}
+  .btn-danger{border-color:transparent;background:transparent;color:var(--danger);font-weight:500}
+  .btn-danger:hover{background:var(--danger-tint)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+
+  /* Regla base de Icon.vue (index.html:151-152) — las variantes contextuales
+     (.adm-tb svg.ic, button svg.ic, etc., index.html:153-154) dependen de
+     clases de pantallas específicas y se migran junto con esas pantallas,
+     no acá. */
+  svg.ic{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;
+    stroke-linejoin:round;flex:none;vertical-align:-3px}

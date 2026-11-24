@@ -1,0 +1,65 @@
+const { abrir, shot, sql, CLAVE, PORTAL, DIR, STAFF } = require('./comun')
+const ok = (c, m, d = '') => console.log((c ? 'OK   ' : 'FALLA') + ' ' + m + (d ? ' — ' + d : ''))
+;(async () => {
+  // Resultado con valores para la ficha del paciente demo en la clínica con marca (solo en la copia)
+  const pac = sql(`select pl.patient_id from patient_links pl join auth.users u on u.id=pl.account_id join patients p on p.id=pl.patient_id join marcas_clinica m on m.organization_id=p.organization_id where u.email='paciente.demo@ejemplo.test' and pl.status='activo' limit 1`)
+  sql(`set session_replication_role = replica;
+    delete from examen_valores where exam_result_id in (select id from exam_results where name='PRUEBA E2E Portal');
+    delete from exam_results where name='PRUEBA E2E Portal';
+    with r as (insert into exam_results (organization_id, patient_id, category, status, name, performed_at) select organization_id, id, 'laboratorio', 'resultado', 'PRUEBA E2E Portal', current_date from patients where id='${pac}' returning id, organization_id, patient_id)
+    insert into examen_valores (organization_id, patient_id, exam_result_id, orden, analito, valor, valor_num, unidad, ref_min, ref_max, estado)
+    select organization_id, patient_id, id, 1, 'Glucosa', '130', 130, 'mg/dL', 70, 110, 'alto' from r union all
+    select organization_id, patient_id, id, 2, 'Colesterol HDL', '55', 55, 'mg/dL', 50, null, 'normal' from r;`)
+  const { browser, page, errores } = await abrir()
+  global.__page = page
+
+  // Portal con enlace propio
+  await page.goto(PORTAL + 'c/centro-demo-e2e')
+  await page.waitForSelector('.marca-clinica', { timeout: 15000 })
+  const titulo = await page.title()
+  const logo = await page.locator('.marca-clinica img').isVisible()
+  ok(logo && (await page.locator('.marca-clinica h1').innerText()).includes('DEMO - Centro Medico') && titulo.startsWith('DEMO - Centro Medico RedMedica'), 'Portal /c/<clínica>: acceso con logo, nombre y pestaña de la clínica', titulo)
+  ok(!(await page.locator('.marca').filter({ hasNot: page.locator('.marca-clinica') }).locator('svg, img[alt*="RedMédica"]').count()), 'Portal: no aparece la marca RedMédica en el acceso')
+  await shot(page, '09-portal-acceso')
+  await page.locator('input[type=email]').first().fill('paciente.demo@ejemplo.test')
+  await page.locator('input[type=password]').first().fill(CLAVE)
+  await page.locator('form button[type=submit]', { hasText: 'Entrar' }).first().click()
+  await page.waitForSelector('header.top', { timeout: 20000 })
+  ok(await page.locator('.top-marca-clinica img').isVisible(), 'Portal: barra superior con el logo de la clínica')
+  await page.goto(PORTAL + 'c/centro-demo-e2e')
+  await page.waitForSelector('header.top')
+  await page.getByText('Resultados', { exact: true }).first().click()
+  await page.waitForSelector('text=PRUEBA E2E Portal', { timeout: 15000 })
+  const item = page.locator('.item', { hasText: 'PRUEBA E2E Portal' })
+  const filas = await item.locator('table.valores tbody tr').allInnerTexts()
+  ok(filas.length === 2 && /Glucosa\s+130 mg\/dL\s+Alto\s+70 – 110 mg\/dL/.test(filas[0]) && !/Alto|Bajo/.test(filas[1]) && /desde 50/.test(filas[1]), 'Portal: valores con referencia y marca "Alto"', filas.map((f) => f.replace(/\s+/g, ' ')).join(' / '))
+  ok(await item.getByText(/conversalo con tu médico/).isVisible(), 'Portal: nota tranquilizadora cuando hay un valor fuera de rango')
+  await item.scrollIntoViewIfNeeded(); await shot(page, '10-portal-valores')
+
+  // Directorio
+  await page.goto(DIR)
+  const href = await page.getByRole('button', { name: 'Quiero sumar mi clínica' }).locator('xpath=..').getAttribute('href')
+  ok(/registro=crear/.test(href), 'Directorio: "Quiero sumar mi clínica" lleva al alta', href)
+  await page.goto(DIR + 'api-docs/index.html')
+  await page.waitForSelector('text=API RedMédica (1.0.0)', { timeout: 30000 })
+  ok(await page.getByText('Inicio rápido').first().isVisible(), 'Directorio /api-docs/: documentación de la API (Redoc) carga en español')
+  await shot(page, '11-api-docs')
+
+  // Alta de clínica nueva en la copia (prueba el disparador de auth.users restaurado)
+  const ctx2 = await browser.newContext(); const p2 = await ctx2.newPage()
+  await p2.goto(STAFF + '?registro=crear')
+  ok(await p2.getByRole('button', { name: 'Crear clínica' }).evaluate((b) => b.classList.contains('active')), 'Staff ?registro=crear abre "Crear clínica"')
+  const correo = `e2e.${Date.now()}@ejemplo.test`
+  await p2.locator('#su-clinic').fill('PRUEBA E2E Clínica Nueva')
+  await p2.locator('#su-name').fill('PRUEBA E2E Directora')
+  await p2.locator('#su-email').fill(correo)
+  await p2.locator('#su-pass').fill('Clave-e2e-' + Date.now())
+  await p2.getByRole('button', { name: 'Crear cuenta' }).click()
+  await p2.waitForTimeout(4000)
+  const alta = sql(`select o.name||'|'||o.network_status||'|'||(select count(*) from roles r where r.organization_id=o.id)||'|'||(select count(*) from rol_permisos rp join roles r on r.id=rp.rol_id where r.organization_id=o.id and rp.permiso in ('adm_estadistica','adm_rangos')) from profiles p join organizations o on o.id=p.organization_id join auth.users u on u.id=p.id where u.email='${correo}'`)
+  if (!alta) console.log('   mensaje en pantalla:', await p2.locator('.note').allInnerTexts())
+  ok(alta.startsWith('PRUEBA E2E Clínica Nueva|pendiente|9|2'), 'Registro en la copia: crea perfil y clínica pendiente con 9 roles y los permisos nuevos', alta || '(no se creó)')
+  await ctx2.close()
+  ok(errores.length === 0, 'Sin errores de consola', errores.join(' | '))
+  await browser.close()
+})().catch(async (e) => { console.log('FALLA excepción:', e.message.split('\n')[0]); await global.__page?.screenshot({ path: __dirname + '/shots/error-p4.png' }); process.exit(1) })

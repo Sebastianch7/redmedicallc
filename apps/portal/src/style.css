@@ -1,0 +1,689 @@
+/* Portado tal cual de portal.html:14-483 (T3.inicio.4). Retocado en
+   SPRINT_DISENO.md Fase 3: la "Identidad Carnet" propia (verde/lima) se
+   realinea a la marca oficial vía @redmedica/ui-kit/styles/tokens.css
+   (importado en main.ts, solo tokens — esta app tiene su propio sistema de
+   botones .btn/.btn-sec/.btn-fant y su propio sprite de íconos en
+   src/core/IconSprite.vue, no usa base.css/Icon/Modal/Notify de ui-kit). */
+
+/* ============================================================================
+   IDENTIDAD — antes "dirección Carnet" (verde, sin sombra, "el color no
+   decora"). Con las 4 apps ahora en la misma marca (SPRINT_DISENO.md,
+   decisión "los 4 productos"), el verde pasa a ser el azul de marca y las
+   cards suman la sombra suave que pide 05-componentes-ui.md — la regla de
+   fondo ("el color aparece donde hay una acción, no decora") se mantiene,
+   solo cambia qué color es ese.
+   ========================================================================== */
+:root{--rm-toast-bottom:calc(80px + env(safe-area-inset-bottom));
+  /* Los nombres de variable se conservan (los usan ~140 reglas de este
+     archivo) — solo se re-apuntan a los tokens de marca compartidos. */
+  --verde:var(--primary); --verde-2:var(--accent); --verde-claro:var(--primary-tint); --verde-osc:var(--primary-dark);
+  --lima:var(--accent); --lima-tinta:var(--rm-firmament-blue);
+  --arena:var(--surface-2);
+
+  /* Neutros */
+  --texto:var(--ink); --gris:var(--ink-soft); --gris-2:var(--ink-faint);
+  --linea:var(--border); --fondo:var(--bg); --blanco:var(--surface);
+
+  /* Estado: --ok/--ambar quedan funcionales (sin equivalente de marca,
+     igual criterio que los --st-* de staff); --rojo SÍ se realinea porque
+     es exactamente el rojo de error que define 05-componentes-ui.md. */
+  --ok:#1a7f4b; --ok-claro:#e6f3ec;
+  --rojo:var(--danger); --rojo-claro:var(--danger-tint);
+  --ambar:#915907; --ambar-claro:#fbf1de;
+
+  /* Compatibilidad con el marcado existente */
+  --azul:var(--verde); --azul-2:var(--verde-2);
+  --azul-claro:var(--verde-claro); --azul-osc:var(--verde-osc);
+  --verde-claro-legacy:var(--ok-claro);
+
+  /* Antes "sin sombras" a propósito (ver nota histórica más abajo, se
+     preserva como registro). El manual pide "borde sutil o sombra ligera"
+     en cards — se aplica la más suave de las 3, para no sobrecargar una
+     pantalla con muchas tarjetas anidadas. */
+  --sombra:var(--shadow-sm);
+  --r:var(--radius); --r-sm:var(--radius-sm); --barra:56px;
+  --display:var(--font-display);
+  /* Siempre la escala móvil de 04-tipografia.md, también en escritorio: el
+     portal es una herramienta de lectura, no una landing; los títulos grandes
+     de tokens.css le sobran. Pisa el @media de tokens.css. */
+  --fs-h1:32px; --lh-h1:40px; --fs-h2:24px; --lh-h2:32px;
+  --fs-h3:20px; --lh-h3:28px; --fs-h4:18px; --lh-h4:26px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--font-ui);
+  background:var(--fondo);color:var(--texto);line-height:1.55;-webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none}
+/* Sin tipografía de display ni títulos grandes: la jerarquía la hace el
+   peso y el color, no el tamaño. Es lo que separa una herramienta de una
+   landing page. */
+h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.005em;font-weight:600}
+/* Jerarquía de marca (04-tipografia.md, móvil): H1 700, H2-H4 600. */
+h1{font-size:var(--fs-h1);line-height:var(--lh-h1);font-weight:700}
+h2{font-size:var(--fs-h2);line-height:var(--lh-h2)}
+h3{font-size:var(--fs-h3);line-height:var(--lh-h3)}
+h4{font-size:var(--fs-h4);line-height:var(--lh-h4)}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font:inherit;width:100%;padding:.65rem .75rem;border:1px solid var(--gris-2);
+  border-radius:var(--r-sm);background:var(--blanco);color:var(--texto);appearance:none}
+/* La regla de arriba le quita el dibujo nativo a TODOS los campos, y eso deja
+   los radios y las casillas como cuadraditos en blanco que no se ven marcar.
+   Se les devuelve su apariencia y su tamaño. */
+input[type=radio],input[type=checkbox]{
+  appearance:auto;-webkit-appearance:auto;
+  width:auto;min-width:20px;height:20px;padding:0;border:0;border-radius:0;
+  accent-color:var(--verde);flex:none;cursor:pointer}
+input[type=radio]:focus,input[type=checkbox]:focus{box-shadow:none;outline:2px solid var(--verde);outline-offset:2px}
+/* La tarjeta entera del método de pago se marca cuando está elegida, para que
+   no dependa de ver un punto de 20 píxeles en un teléfono. */
+.item:has(input[type=radio]:checked){border-color:var(--verde);background:var(--verde-claro)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 3px rgba(15,77,61,.13)}
+label{display:block;font-size:.78rem;font-weight:600;color:var(--gris);margin:0 0 .3rem}
+.campo{margin-bottom:1rem}
+.oculto{display:none !important}
+:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+
+/* Antes cápsula (999px, "la forma que usan las herramientas profesionales").
+   Radio de botón de marca (05-componentes-ui.md: 12px) en vez de píldora. */
+/* Alto de marca (05-componentes-ui.md): 48px primario/secundario/destructivo,
+   40px terciario y compactos (.btn-sm). min-height, no height: si el texto
+   hace wrap en mobile, el botón crece en vez de cortarlo. */
+.btn{background:var(--verde);color:#fff;min-height:48px;padding:.5rem 1.35rem;border-radius:var(--r);font-weight:600;
+  font-family:var(--font-display);
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+  transition:filter .12s;font-size:.9rem;line-height:1.35}
+.btn:active{filter:brightness(.92)}
+.btn:disabled{opacity:.5}
+.btn-sec{background:transparent;color:var(--verde);border:1.5px solid var(--verde);font-weight:600}
+.btn-fant{background:transparent;color:var(--gris);border:1px solid var(--gris-2);font-weight:600}
+/* Terciario (05-componentes-ui.md): acciones de menor jerarquía dentro de
+   una card ya construida — "Ver archivo"/"Ver detalle" — no necesitan el
+   peso visual de un borde (.btn-sec). Agregado en la Fase 7 (auditoría de
+   cards), no existía una variante así en esta app todavía. */
+.btn-ter{background:var(--verde-claro);color:var(--verde);font-weight:500;min-height:40px;
+  padding:.4rem 1.1rem;border-radius:var(--r-sm)}
+.btn-sm{min-height:40px;padding:.35rem 1rem;font-size:.82rem;border-radius:var(--r-sm)}
+.btn-full{width:100%}
+
+/* ================= ACCESO ================= */
+/* Fondo gris, tarjeta blanca. Una pantalla de acceso pintada entera del color
+   de la marca es la señal más rápida de "app promocional". */
+#acceso{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:1.25rem;
+  background:var(--fondo)}
+.acc{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radius-lg);
+  width:100%;max-width:400px;padding:1.7rem 1.5rem;box-shadow:var(--sombra)}
+.marca{text-align:center;margin-bottom:1.5rem}
+/* Logo principal de marca (BrandLogo) dentro del h1, en vez del ícono + "RedMédica" escrito:
+   centrado y sin el alto de línea del texto. */
+.marca h1{line-height:0;display:flex;justify-content:center;margin-bottom:.5rem}
+.marca p{font-size:.85rem;color:var(--gris);margin-top:.1rem}
+.tabs2{display:flex;background:var(--fondo);border-radius:var(--r-sm);padding:4px;margin-bottom:1.3rem}
+.tabs2 button{flex:1;padding:.55rem;border-radius:var(--r-sm);font-size:.87rem;font-weight:600;color:var(--gris)}
+.tabs2 button.on{background:var(--blanco);color:var(--texto);border:1px solid var(--linea)}
+
+/* ================= APP =================
+   Ojo: es `.shell`, no `#app` — el `id="app"` de portal.html ahora lo usa el
+   propio punto de montaje de Vue en index.html, y anidar otro `id="app"`
+   adentro sería un id duplicado. Mismas reglas, distinto selector. */
+.shell{min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;
+  background:var(--fondo);position:relative}
+@media(min-width:561px){ .shell{border-left:1px solid var(--linea);
+  border-right:1px solid var(--linea);min-height:100dvh} }
+
+/* Todos los íconos: un trazo de 1.7, sin relleno, heredan el color del texto.
+   Que sean todos del mismo juego es la mitad de que la app parezca un producto. */
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.ic.sm{width:18px;height:18px}
+svg.ic.lg{width:26px;height:26px}
+
+/* La barra es blanca. Un bloque de color saturado arriba de todo es lo que
+   hace que una herramienta parezca una app promocional. */
+.top{background:var(--blanco);color:var(--texto);border-bottom:1px solid var(--linea);
+  padding:calc(env(safe-area-inset-top) + .7rem) 1rem .75rem;position:sticky;top:0;z-index:30}
+.top-fila{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem}
+.top-marca-clinica img{height:32px;max-width:150px;object-fit:contain;display:block}
+.top-marca-clinica span{font-family:var(--display);font-weight:700;font-size:1.05rem}
+.top-marca{display:flex;align-items:center;gap:.4rem;flex:1;
+  font-weight:700;font-size:1.05rem;letter-spacing:-.02em;color:var(--verde)}
+.top-ico{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:none;border:0;color:var(--gris);cursor:pointer}
+.top-ico:hover{background:var(--fondo);color:var(--texto)}
+.av-yo{font-size:.78rem;font-weight:600;letter-spacing:.02em}
+.top h2{font-weight:600;letter-spacing:-.01em;color:var(--texto)}
+.top select{margin-top:.6rem;background:var(--blanco);border:1px solid var(--linea);
+  color:var(--texto);font-size:.85rem;padding:.45rem .65rem;border-radius:var(--r-sm)}
+
+
+main{flex:1;padding:1rem 1rem calc(var(--barra) + env(safe-area-inset-bottom) + 1.4rem)}
+
+/* Barra inferior tipo app */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:var(--blanco);
+  border-top:1px solid var(--linea);display:grid;grid-template-columns:repeat(5,1fr);
+  padding-bottom:env(safe-area-inset-bottom);max-width:560px;margin:0 auto}
+.nav button{padding:.55rem .2rem .5rem;display:flex;flex-direction:column;align-items:center;gap:.15rem;
+  font-size:.66rem;font-weight:650;color:var(--gris-2);position:relative}
+.nav button.on{color:var(--texto)}
+.nav button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;
+  height:2px;background:var(--texto);border-radius:0 0 2px 2px}
+.nav button.on svg.ic{stroke-width:2.1}
+.nav .punto{position:absolute;top:.4rem;right:calc(50% - 18px);min-width:16px;height:16px;
+  border-radius:8px;background:var(--rojo);color:#fff;font-size:10px;font-weight:800;
+  display:grid;place-items:center;padding:0 4px}
+
+/* Tarjetas */
+.card{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radius-lg);
+  padding:.95rem 1rem;margin-bottom:.6rem;box-shadow:var(--sombra)}
+.card h3{margin-bottom:.7rem;display:flex;align-items:center;gap:.4rem}
+.card h3 .n{margin-left:auto;font-weight:600;color:var(--gris-2);font-size:.82rem;font-family:Manrope,sans-serif}
+.sec-tit{font-size:.74rem;font-weight:600;color:var(--gris-2);text-transform:uppercase;
+  letter-spacing:.15em;margin:1.5rem .25rem .6rem}
+.sec-tit:first-child{margin-top:.2rem}
+
+/* Accesos rápidos de la portada */
+/* Accesos como lista, no como grilla de botones iguales. En una grilla todo
+   pesa lo mismo y el ojo no sabe por dónde empezar; en una lista se lee en
+   orden y entra el subtítulo que dice si hay algo nuevo. */
+.acc-lista{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--sombra)}
+.acc-b{width:100%;display:flex;align-items:center;gap:.85rem;text-align:left;
+  padding:.9rem 1rem;background:none;border:0;border-bottom:1px solid var(--linea);
+  font-family:inherit;color:var(--texto);cursor:pointer}
+.acc-b:last-child{border-bottom:0}
+.acc-b:hover{background:var(--fondo)}
+.acc-b .cuadro{width:34px;height:34px;flex:none;border-radius:var(--r-sm);background:var(--fondo);
+  color:var(--verde);display:grid;place-items:center}
+.acc-b .txt{flex:1;min-width:0}
+.acc-b .t{display:block;font-weight:600;font-size:.92rem;line-height:1.3}
+.acc-b .s{display:block;font-size:.78rem;color:var(--gris-2);margin-top:.05rem}
+.acc-b .n{flex:none;min-width:19px;height:19px;padding:0 6px;border-radius:10px;background:var(--rojo);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center}
+.acc-b .fl{flex:none;color:var(--gris-2)}
+
+/* Saludo: la app sabe quién sos, y lo dice. */
+.saludo{margin-bottom:.9rem}
+.saludo .hola{font-size:.82rem;color:var(--gris-2)}
+.saludo .quien{font-size:1.1rem;font-weight:600;letter-spacing:-.01em;
+  line-height:1.25;margin-top:.1rem}
+
+/* Pie de la app: versión, soporte y el aviso de qué es y qué no es esto.
+   Un producto sin pie parece una demo; con pie parece algo que alguien mantiene. */
+.pie-app{margin-top:1.4rem;padding-top:1rem;border-top:1px solid var(--linea);
+  font-size:.74rem;color:var(--gris-2);line-height:1.6}
+.pie-app .filas{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem}
+.pie-app .fila{display:flex;align-items:center;gap:.35rem;background:var(--blanco);
+  border:1px solid var(--linea);border-radius:9px;padding:.45rem .65rem;
+  font-size:.78rem;font-weight:600;color:var(--gris);cursor:pointer;font-family:inherit}
+.pie-app .fila:hover{border-color:var(--gris-2);color:var(--texto)}
+
+/* El carnet: el único bloque de color de la pantalla. */
+/* Lo próximo que te pasa. Antes era un bloque verde con un círculo lima
+   decorativo: llamaba más la atención que la información que llevaba dentro.
+   Ahora es una tarjeta con una franja verde a la izquierda. */
+.hero{background:var(--blanco);color:var(--texto);border:1px solid var(--linea);
+  border-left:3px solid var(--verde);border-radius:var(--radius-lg);
+  padding:.95rem 1rem;margin-bottom:.6rem;box-shadow:var(--sombra)}
+.hero-cab{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.hero .et{font-size:.72rem;font-weight:600;color:var(--verde);letter-spacing:.01em}
+.hero .t{font-size:1.02rem;font-weight:600;margin-top:.15rem;letter-spacing:-.005em}
+.hero .s{font-size:.85rem;color:var(--gris);margin-top:.1rem}
+.hero .btn{margin-top:.8rem;width:100%}
+
+/* Lo que espera una decisión del paciente. Borde lima, una vez por pantalla. */
+.decidir{background:var(--blanco);border:1px solid var(--linea);border-left:3px solid var(--ambar);
+  border-radius:var(--radius-lg);padding:.95rem 1rem;margin-bottom:.6rem;box-shadow:var(--sombra)}
+.decidir h4{margin-bottom:.25rem}
+.decidir p{font-size:.86rem;color:var(--gris);margin-bottom:.85rem;line-height:1.45}
+.decidir .par{display:flex;gap:.5rem}
+.decidir .par .btn{flex:1;padding:.75rem .4rem;font-size:.87rem}
+
+.item{border:1px solid var(--linea);border-radius:var(--r-sm);padding:.8rem .9rem;margin-bottom:.5rem;background:var(--blanco)}
+/* Foto del médico. Sin foto van las iniciales sobre arena: mejor eso que un
+   ícono genérico repetido veinte veces. */
+.av-med{width:54px;height:54px;flex:0 0 54px;border-radius:50%;background:var(--arena);
+  color:var(--verde);display:grid;place-items:center;font-weight:800;font-size:1.05rem;
+  overflow:hidden}
+.av-med img{width:100%;height:100%;object-fit:cover;display:block}
+/* Estrellas para opinar. Grandes: se tocan con el pulgar, no con el mouse. */
+.estrella{background:none;border:0;font-size:2rem;line-height:1;color:var(--gris-2);
+  padding:.1rem .15rem;cursor:pointer;transition:color .12s,transform .12s}
+.estrella.on{color:var(--oro,#96660c);transform:scale(1.06)}
+/* ---------- Tarjeta de identidad ----------
+   Banda de color, foto montada encima y los datos abajo: la convención de
+   cualquier perfil profesional. Se lee de un vistazo quién sos y dónde estás. */
+.perfil-card{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radius-lg);
+  overflow:hidden;margin-bottom:.85rem;box-shadow:var(--sombra)}
+/* La banda es un gris apenas más oscuro que la página, no un bloque de marca.
+   Su trabajo es dar el escalón para que la foto se monte, nada más. */
+.perfil-banda{height:56px;background:var(--arena);border-bottom:1px solid var(--linea)}
+.perfil-cuerpo{padding:0 1rem 1rem;margin-top:-30px}
+.perfil-av{width:62px!important;height:62px!important;flex:0 0 62px!important;
+  font-size:1.15rem!important;border:3px solid var(--blanco);margin-bottom:.55rem}
+.perfil-nom{font-size:1.08rem;font-weight:600;line-height:1.25}
+.perfil-sub{font-size:.8rem;color:var(--gris-2);margin-top:.1rem}
+.perfil-chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.75rem}
+.chip-p{display:inline-flex;align-items:center;gap:.3rem;background:var(--blanco);
+  border:1px solid var(--gris-2);border-radius:999px;padding:.3rem .7rem;
+  font-size:.79rem;font-weight:600;color:var(--gris);cursor:pointer;font-family:inherit}
+.chip-p:hover{border-color:var(--texto);color:var(--texto);background:var(--fondo)}
+.chip-p.on{background:var(--verde-claro);border-color:var(--verde-claro);color:var(--verde);cursor:default}
+.chip-p .ico{opacity:.75}
+
+/* ---------- Espacio promocionado ----------
+   Mismo formato que las demás tarjetas: se distingue por el rótulo, no por
+   gritar más fuerte. Un aviso disfrazado de contenido es lo que hace que la
+   gente deje de creerle a la app entera. */
+.promo-card{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radius-lg);
+  padding:.85rem 1rem 1rem;margin-bottom:.85rem;cursor:pointer;box-shadow:var(--sombra)}
+.promo-card:hover{border-color:var(--verde)}
+.promo-cab{display:flex;align-items:center;gap:.35rem;font-size:.7rem;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--gris-2);
+  padding-bottom:.7rem;margin-bottom:.75rem;border-bottom:1px solid var(--linea)}
+.promo-med{display:flex;gap:.75rem;align-items:center}
+.promo-bio{font-size:.83rem;color:var(--gris);line-height:1.5;margin:.7rem 0 0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.promo-pie{font-size:.79rem;font-weight:600;color:var(--verde);margin-top:.7rem}
+
+/* ---------- Novedades ----------
+   Tarjetas de ancho completo, separadas por aire y no por bordes gruesos:
+   se leen una atrás de otra sin que ninguna pelee por atención. */
+.nov{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radius-lg);
+  padding:.95rem 1rem;margin-bottom:.6rem;box-shadow:var(--sombra)}
+.nov-promo{border-color:#e0cf9a}
+.nov-cab{display:flex;gap:.7rem;align-items:center;margin-bottom:.8rem;cursor:pointer}
+.nov-autor{font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:.25rem}
+.v-mini{color:var(--verde);display:inline-flex}
+.nov-sub{font-size:.79rem;color:var(--verde-2);font-weight:600}
+.nov-cuando{font-size:.73rem;color:var(--gris-2)}
+.nov-tit{font-size:.98rem;line-height:1.35;margin:0 0 .4rem;font-weight:600;text-wrap:balance}
+/* El texto arranca recortado y se abre con "Ver más": un muro de texto en el
+   teléfono hace que se pase de largo sin leer ninguno. */
+.nov-texto{font-size:.9rem;line-height:1.6;color:var(--gris);white-space:pre-line;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.nov-texto.todo{-webkit-line-clamp:unset;display:block}
+.nov-mas{background:none;border:0;color:var(--verde);font-weight:700;font-size:.82rem;
+  padding:.35rem 0 0;cursor:pointer;font-family:inherit}
+.nov-media{display:grid;gap:.4rem;margin-top:.8rem}
+.nov-media img,.nov-media video{width:100%;border-radius:var(--r-sm);display:block;
+  max-height:340px;object-fit:cover;background:var(--arena)}
+.nov-pie{background:none;border:0;border-top:1px solid var(--linea);width:100%;
+  text-align:left;padding:.7rem 0 0;margin-top:.8rem;color:var(--verde);
+  font-weight:600;font-size:.83rem;cursor:pointer;font-family:inherit}
+
+/* ---------- Galería del perfil ---------- */
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.35rem}
+.galeria img,.galeria video{width:100%;aspect-ratio:1;object-fit:cover;
+  border-radius:var(--r-sm);display:block;background:var(--arena)}
+
+/* ---------- Buscador ---------- */
+.buscador{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.9rem}
+.buscador input{flex:1 1 190px;min-width:0}
+.buscador select{flex:0 1 160px}
+.buscador input,.buscador select{padding:.62rem .8rem;border:1px solid var(--gris-2);
+  border-radius:var(--r-sm);background:var(--blanco);font-size:.9rem;font-family:inherit;
+  color:var(--gris);height:auto}
+.buscador input:focus,.buscador select:focus{outline:none;border-color:var(--verde)}
+
+/* ---------- Elegir especialidad ----------
+   Es el primer paso: nadie busca "un médico", busca un cardiólogo.
+   SPRINT_DISENO.md Fase 7 (auditoría contra 05-componentes-ui.md, "Card de
+   especialidad"): faltaban la sombra (se había quedado afuera de la lista
+   de cards de la Fase 3), el ícono en círculo con fondo suave, y la flecha
+   de navegación en la esquina — se agregan los 3, sin tocar la estructura. */
+.esp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem}
+.esp-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radius-lg);
+  padding:1rem .6rem;cursor:pointer;font-family:inherit;text-align:center;box-shadow:var(--sombra)}
+.esp-card:hover{border-color:var(--verde);background:var(--fondo)}
+.esp-ic{width:44px;height:44px;border-radius:50%;background:var(--verde-claro);color:var(--verde);
+  display:flex;align-items:center;justify-content:center}
+.esp-nom{font-weight:700;font-size:.88rem;color:var(--verde);line-height:1.25}
+.esp-n{font-size:.75rem;color:var(--gris-2)}
+.esp-flecha{position:absolute;top:.6rem;right:.7rem;color:var(--gris-2);font-size:.85rem}
+
+/* ---------- Espacio pagado ----------
+   Se distingue del resto a propósito. Si el lugar comprado se ve igual que el
+   ganado, el rótulo no sirve de nada. */
+.dest-caja{border:1px solid var(--linea);background:var(--blanco);
+  border-radius:var(--radius-lg);margin-bottom:.85rem;overflow:hidden;box-shadow:var(--sombra)}
+.dest-cab{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+  padding:.6rem .85rem;font-size:.72rem;color:var(--gris-2);border-bottom:1px solid var(--linea)}
+.dest-tag{background:var(--fondo);color:var(--gris);font-size:.66rem;font-weight:600;
+  letter-spacing:.06em;padding:2px 8px;border-radius:4px;border:1px solid var(--linea)}
+.dest-fila{display:flex;align-items:center;gap:.7rem;width:100%;padding:.75rem .85rem;
+  background:none;border:0;border-bottom:1px solid var(--linea);cursor:pointer;
+  font-family:inherit;color:var(--texto)}
+.dest-fila:last-child{border-bottom:0}
+.dest-fila:hover{background:var(--verde-claro)}
+
+/* ---------- Ficha del médico en el buscador ----------
+   Una tarjeta por médico, con todo lo que hace falta para decidir sin abrirla. */
+.ficha{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radius-lg);
+  margin-bottom:.85rem;overflow:hidden;box-shadow:var(--sombra)}
+.ficha-cab{display:flex;gap:.85rem;align-items:flex-start;padding:.95rem;cursor:pointer}
+.ficha-cab:hover{background:var(--fondo)}
+/* El tilde dice "tiene registro que podés verificar", no "lo aprobamos nosotros". */
+.tilde{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;
+  background:var(--verde);color:var(--blanco);font-size:10px;font-weight:900;
+  vertical-align:middle;margin-left:.15rem}
+.sede-tabs{display:flex;gap:.1rem;overflow-x:auto;border-bottom:1.5px solid var(--linea);
+  padding:0 .95rem;scrollbar-width:none}
+.sede-tabs::-webkit-scrollbar{display:none}
+.sede-tab{flex:none;background:none;border:0;border-bottom:2.5px solid transparent;
+  padding:.55rem .5rem;font-size:.82rem;font-weight:600;color:var(--gris-2);
+  cursor:pointer;font-family:inherit;white-space:nowrap}
+.sede-tab.act{color:var(--verde);border-bottom-color:var(--verde)}
+.sede-cuerpo{padding:.75rem .95rem;border-bottom:1px solid var(--linea)}
+.nota-sede{font-size:.75rem;color:var(--gris-2);line-height:1.45;margin-top:.5rem;
+  background:var(--arena);border-radius:8px;padding:.5rem .6rem}
+/* Los horarios en columnas: un día por columna, sus horas debajo. */
+.ag-grid{display:flex;gap:.4rem;overflow-x:auto;padding:.75rem .95rem .2rem;scrollbar-width:thin}
+.ag-col{flex:1 0 74px;display:flex;flex-direction:column;gap:.35rem;min-width:74px}
+.ag-dia{text-align:center;line-height:1.2;margin-bottom:.15rem}
+.ag-dia b{display:block;font-size:.82rem;text-transform:capitalize}
+.ag-dia span{display:block;font-size:.72rem;color:var(--gris-2)}
+.hora-mini{background:var(--verde-claro);color:var(--verde);border:0;border-radius:8px;
+  padding:.5rem .2rem;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit}
+.hora-mini:hover{background:var(--verde);color:var(--blanco)}
+.hora-vacia{text-align:center;color:var(--gris-2);font-size:.82rem;padding:.5rem .2rem;opacity:.5}
+.ag-pie{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;padding:.5rem .95rem .8rem}
+/* Pie de "Card de médico" (05-componentes-ui.md): Ver perfil + Agendar cita. */
+.ficha-acciones{display:flex;gap:.5rem;padding:.75rem .95rem .9rem;border-top:1px solid var(--linea)}
+.ficha-acciones .btn{flex:1}
+.ag-mas{background:none;border:0;color:var(--verde);font-weight:600;font-size:.82rem;
+  cursor:pointer;font-family:inherit;padding:.35rem .5rem}
+
+/* ---------- Calendario para agendar ----------
+   Los días sin cupo no se ocultan: se ven apagados. Un calendario al que le
+   faltan días desorienta más de lo que ayuda. */
+.cal-cab{display:flex;align-items:center;gap:.5rem;margin-bottom:.7rem}
+.cal-mes{flex:1;text-align:center;font-weight:600;
+  font-size:1.02rem;text-transform:capitalize}
+.cal-nav{width:36px;height:36px;flex:none;border:1px solid var(--linea);background:var(--blanco);
+  border-radius:10px;font-size:1.2rem;line-height:1;color:var(--verde);cursor:pointer}
+.cal-nav:disabled{opacity:.3;cursor:default}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem;margin-bottom:.25rem}
+.cal-dow span{text-align:center;font-size:.7rem;font-weight:700;color:var(--gris-2)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem}
+.dia{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:var(--r-sm);
+  font-size:.92rem;font-weight:600;border:1.5px solid transparent;background:none;
+  color:var(--gris-2);font-family:inherit}
+.dia.hay{background:var(--verde-claro);color:var(--verde);cursor:pointer}
+.dia.hay:hover{border-color:var(--verde)}
+.dia.no{opacity:.35}
+.dia.hoy{border-color:var(--gris-2)}
+.dia.sel{background:var(--verde);color:var(--blanco);border-color:var(--verde)}
+.dia .pun{position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--verde)}
+.dia.sel .pun{background:var(--blanco)}
+.horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:.4rem}
+.hora{padding:.55rem .3rem;border:1px solid var(--linea);background:var(--blanco);
+  border-radius:10px;font-size:.88rem;font-weight:600;color:var(--verde);
+  cursor:pointer;font-family:inherit}
+.hora:hover{border-color:var(--verde)}
+.hora.sel{background:var(--verde);color:var(--blanco);border-color:var(--verde)}
+
+/* Las opiniones se recorren dentro de su propia caja: pueden ser muchas y no
+   tienen por qué empujar el resto del perfil fuera de la pantalla. */
+.opiniones{max-height:min(50vh,420px);overflow-y:auto;padding-right:.2rem}
+.opiniones .item:last-child{margin-bottom:0}
+.item:last-child{margin-bottom:0}
+.item .cab{display:flex;align-items:flex-start;gap:.5rem;flex-wrap:wrap}
+.item .cab strong{font-size:.92rem}
+.item .fecha{color:var(--gris-2);font-size:.78rem;margin-left:auto;white-space:nowrap}
+.item p{font-size:.87rem;margin-top:.3rem;color:var(--gris)}
+.item .acciones{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.6rem}
+
+.et2{display:inline-block;font-size:.72rem;font-weight:600;padding:.15rem .55rem;border-radius:4px;
+  background:var(--verde-claro);color:var(--verde-osc)}
+.et2.ok{background:var(--ok-claro);color:var(--ok)}
+.et2.esp{background:var(--ambar-claro);color:var(--ambar)}
+.et2.no{background:var(--rojo-claro);color:var(--rojo)}
+
+.dato-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.dato{background:var(--fondo);border-radius:var(--r-sm);padding:.65rem .75rem}
+.dato dt{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gris-2);font-weight:600}
+.dato dd{font-size:.95rem;margin-top:.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+
+.vacio{text-align:center;padding:2rem 1rem;color:var(--gris-2);font-size:.88rem}
+.vacio .ic{font-size:34px;display:block;margin-bottom:.5rem;opacity:.5}
+/* `.vacio .ic` también alcanza al <svg class="ic"> de adentro del <span class="ic">, y un
+   svg en bloque no se centra con text-align: se centra por margen. */
+.vacio svg.ic{margin-left:auto;margin-right:auto}
+.aviso{border-radius:var(--r-sm);padding:.7rem .85rem;font-size:.85rem;margin-bottom:.6rem;border:1px solid}
+.aviso.info{background:var(--verde-claro);border-color:#c5dad2;color:var(--verde-osc)}
+.aviso.warn{background:var(--ambar-claro);border-color:#ecd9a8;color:var(--ambar)}
+.aviso.err {background:var(--rojo-claro);border-color:#eec6c1;color:var(--rojo)}
+.aviso.ok  {background:var(--ok-claro);border-color:#bcdcc7;color:var(--ok)}
+.cargando{text-align:center;padding:1.8rem;color:var(--gris-2);font-size:.88rem}
+
+/* Chat */
+.chat{border:1px solid var(--linea);border-radius:var(--r-sm);height:min(52vh,380px);overflow-y:auto;
+  padding:.9rem;background:var(--fondo);display:flex;flex-direction:column;gap:.55rem}
+/* Menos redondez y sin color saturado: una conversación clínica no es un chat
+   de mensajería. */
+.burb{max-width:82%;padding:.6rem .85rem;border-radius:10px;font-size:.88rem;line-height:1.45}
+.burb small{display:block;font-size:.68rem;opacity:.75;margin-top:.28rem}
+.burb.yo{align-self:flex-end;background:var(--verde-claro);color:var(--texto);
+  border:1px solid #d3e3db;border-bottom-right-radius:3px}
+.burb.el{align-self:flex-start;background:var(--blanco);border:1px solid var(--linea);border-bottom-left-radius:3px}
+/* El examen colgado dentro del hilo */
+.burb .examen{display:flex;align-items:center;gap:.5rem;margin-top:.45rem;padding:.45rem .55rem;border-radius:var(--r-sm);background:var(--blanco);border:1px solid var(--linea);font-size:.8rem}
+.burb.el .examen{background:var(--fondo);border:1px solid var(--linea)}
+.chat-envio{display:flex;gap:.5rem;margin-top:.7rem}
+/* Estado del control: abierto o cerrado */
+.chat-estado{
+  display:flex;align-items:center;gap:.5rem;font-size:.78rem;font-weight:700;
+  padding:.55rem .8rem;border-radius:999px;width:fit-content;margin-bottom:.7rem;
+  background:var(--arena);color:var(--gris);
+}
+.chat-estado.vivo{background:var(--verde-claro);color:var(--verde)}
+.chat-estado i{width:7px;height:7px;border-radius:50%;background:currentColor;display:block}
+
+/* Horarios de telemedicina */
+.horarios{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:.5rem;margin-top:.5rem}
+.horarios .btn{padding:.6rem .3rem;font-size:.82rem}
+
+/* Impresión */
+#papel{display:none}
+@media print{ body>*{display:none !important} #papel{display:block !important} .no-imp{display:none !important} }
+.hoja{background:#fff;padding:2.2rem;max-width:760px;margin:0 auto;color:#000;font-size:13px}
+.hoja .memb{border-bottom:2px solid var(--azul);padding-bottom:.7rem;margin-bottom:1.1rem}
+.hoja .memb h2{color:var(--azul);font-size:1.2rem}
+.hoja .sello{border:2px solid var(--rojo);color:var(--rojo);display:inline-block;padding:.25rem .7rem;
+  border-radius:6px;font-weight:800;font-size:.72rem;letter-spacing:.06em;margin:.9rem 0}
+.hoja table{width:100%;border-collapse:collapse;margin:.9rem 0}
+.hoja th,.hoja td{border:1px solid #999;padding:.45rem .6rem;text-align:left;font-size:12px}
+.hoja th{background:#f0f4f8}
+.hoja .firma{margin-top:2.6rem;border-top:1px solid #000;width:230px;padding-top:.35rem;font-size:12px}
+.hoja .pie{margin-top:1.3rem;font-size:10.5px;color:#555;border-top:1px solid #ccc;padding-top:.55rem}
+
+/* ---------- Chat en vivo: lo que llega entra suave, nada parpadea (2026-10-20) ---------- */
+.burbuja-enter-active{transition:opacity .25s ease-out,transform .3s cubic-bezier(.2,.9,.3,1.15)}
+.burbuja-enter-from{opacity:0;transform:translateY(8px) scale(.98)}
+.burb.el.burbuja-enter-active{transform-origin:left bottom}
+.burb.yo.burbuja-enter-active{transform-origin:right bottom}
+.nav .punto.latido{animation:punto-latido .9s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes punto-latido{0%{transform:scale(1)}30%{transform:scale(1.4)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .burbuja-enter-active{transition:opacity .15s}
+  .burbuja-enter-from{transform:none}
+  .nav .punto.latido{animation:none}
+}
+
+/* ---------- Chat: tarjeta de cada médico con su contador (2026-10-20) ---------- */
+.tarjeta-chat{transition:border-color .3s,background .3s,box-shadow .3s}
+.tarjeta-chat.con-nuevos{border-color:var(--verde);background:var(--verde-claro)}
+.tarjeta-chat.abierta{border-color:var(--verde);box-shadow:inset 3px 0 0 var(--verde)}
+.tarjeta-chat{position:relative}
+.tarjeta-chat.con-nuevos .cab{padding-right:5.4rem}
+.tarjeta-chat .nuevos{position:absolute;top:.75rem;right:.85rem;background:var(--rojo);color:#fff;font-size:.72rem;font-weight:700;
+  padding:.15rem .55rem;border-radius:999px;white-space:nowrap;animation:nuevos-entra .35s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes nuevos-entra{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.tarjeta-chat-move{transition:transform .35s ease}
+@media (prefers-reduced-motion:reduce){
+  .tarjeta-chat .nuevos{animation:none}
+  .tarjeta-chat-move{transition:none}
+}
+
+/* Aviso que se puede tocar (Inicio → Mis solicitudes) */
+.aviso.aviso-boton{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;cursor:pointer;font:inherit;transition:filter .15s}
+.aviso.aviso-boton:hover{filter:brightness(.97)}
+.aviso-boton .aviso-ver{margin-left:auto;font-weight:700;white-space:nowrap}
+
+/* ---------- Feed (2026-10-20): fotos de borde a borde, grilla, foto grande, publicaciones nuevas ---------- */
+.nov-media{margin:.8rem -1rem 0;gap:2px}
+.nov-media img,.nov-media video{border-radius:0;max-height:none}
+.nov-media video{max-height:460px;background:#000}
+.nov-foto{position:relative;display:block;width:100%;padding:0;border:0;background:var(--arena);cursor:zoom-in}
+.nov-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.nov-media-1 .nov-foto img{max-height:460px}
+.nov-media-2,.nov-media-3,.nov-media-4{grid-template-columns:1fr 1fr}
+.nov-media-2 .nov-foto,.nov-media-3 .nov-foto,.nov-media-4 .nov-foto{aspect-ratio:1}
+.nov-media-3 > :first-child{grid-column:1 / -1;aspect-ratio:16/9}
+.nov-mas-fotos{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-size:1.4rem;font-weight:700}
+.nov:has(.nov-media) .nov-pie{margin-top:.6rem}
+
+.feed-nuevas{position:sticky;top:.6rem;z-index:20;display:block;margin:0 auto .7rem;padding:.5rem 1rem;border:0;border-radius:999px;
+  background:var(--verde);color:#fff;font:inherit;font-size:.84rem;font-weight:700;box-shadow:0 6px 18px rgba(15,23,42,.2);cursor:pointer}
+.feed-nuevas-enter-active,.feed-nuevas-leave-active{transition:opacity .2s,transform .25s}
+.feed-nuevas-enter-from,.feed-nuevas-leave-to{opacity:0;transform:translateY(-8px)}
+.feed-nota{font-size:.75rem;color:var(--gris-2);text-align:center;margin:1rem .5rem .2rem}
+
+.feed-foto{position:fixed;inset:0;z-index:90;background:rgba(10,12,14,.92);display:grid;place-items:center;padding:1rem;cursor:zoom-out}
+.feed-foto img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.feed-foto-cerrar{position:absolute;top:calc(env(safe-area-inset-top) + .8rem);right:.8rem;width:42px;height:42px;border-radius:50%;
+  border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer}
+.feed-foto-enter-active,.feed-foto-leave-active{transition:opacity .2s}
+.feed-foto-enter-from,.feed-foto-leave-to{opacity:0}
+@media (prefers-reduced-motion:reduce){
+  .feed-nuevas-enter-active,.feed-nuevas-leave-active{transition:opacity .15s}
+  .feed-nuevas-enter-from,.feed-nuevas-leave-to{transform:none}
+}
+
+/* ---------- Previsión (2026-10-20): se elige antes de ver horas; el precio depende de ella ---------- */
+.sel-prevision{display:block;background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r-sm);padding:.7rem .85rem;margin-bottom:.8rem}
+.sel-prevision-tit{display:block;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gris-2);margin-bottom:.3rem}
+.sel-prevision select{width:100%}
+.sel-prevision-nota{display:block;font-size:.76rem;color:var(--gris-2);margin-top:.3rem}
+.precio-prev{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;font-size:.86rem;margin-top:.45rem}
+.precio-prev b{font-size:.95rem}
+.precio-prev .et-prev{font-size:.72rem;font-weight:600;padding:.12rem .5rem;border-radius:999px;background:var(--arena);color:var(--gris)}
+.precio-prev .et-prev.conv{background:var(--verde-claro);color:var(--verde-osc)}
+.pago-online{border-color:var(--verde);background:var(--verde-claro)}
+
+/* ---------- Utilitarias (2026-11-06): reemplazan los style="..." sueltos del marcado ----------
+   Llevan !important a propósito: un style en línea le gana a cualquier regla, así
+   que para que el reemplazo sea idéntico la clase tiene que ganarle igual (p. ej. a
+   `.card p` o `.item h4`). Solo se usan en lugar de lo que antes era un style. */
+.t-gris{color:var(--gris) !important}
+.t-tenue{color:var(--gris-2) !important}
+.t-verde{color:var(--verde) !important}
+.t-verde-2{color:var(--verde-2) !important}
+.t-oro{color:var(--oro, #96660c) !important}
+.t-display{font-family:var(--display) !important}
+.fw5{font-weight:500 !important}
+.fw6{font-weight:600 !important}
+.fw7{font-weight:700 !important}
+.fs-72{font-size:.72rem !important}
+.fs-75{font-size:.75rem !important}
+.fs-78{font-size:.78rem !important}
+.fs-80{font-size:.8rem !important}
+.fs-82{font-size:.82rem !important}
+.fs-85{font-size:.85rem !important}
+.fs-86{font-size:.86rem !important}
+.fs-88{font-size:.88rem !important}
+.fs-90{font-size:.9rem !important}
+.centro{text-align:center !important}
+.m-0{margin:0 !important}
+.mt-15{margin-top:.15rem !important}
+.mt-40{margin-top:.4rem !important}
+.mt-50{margin-top:.5rem !important}
+.mt-60{margin-top:.6rem !important}
+.mt-70{margin-top:.7rem !important}
+.mt-80{margin-top:.8rem !important}
+.mt-90{margin-top:.9rem !important}
+.mt-100{margin-top:1rem !important}
+.mb-60{margin-bottom:.6rem !important}
+.mb-85{margin-bottom:.85rem !important}
+.fila{display:flex !important;align-items:center !important}
+.gap-60{gap:.6rem !important}
+.crece{flex:1 !important;min-width:0 !important}
+.fijo{flex:none !important}
+.bloque{display:block !important}
+.mano{cursor:pointer !important}
+/* Checkbox dentro de un label .fila (no ocupa el 100% que le da el estilo de input) */
+.check{width:auto !important;flex:none !important;accent-color:var(--verde) !important}
+
+/* Modales del portal: fondo oscuro que cubre todo + caja centrada que scrollea */
+.ov-fondo{position:fixed;inset:0;background:rgba(22,26,23,.5);z-index:60;overflow-y:auto;padding:1rem}
+.ov-caja{max-width:520px;margin:0 auto;background:var(--fondo);border-radius:var(--r);padding:1.1rem}
+
+/* ---------- Columnas de escritorio (2026-11-06) ----------
+   .dos-col y .col envuelven bloques que en escritorio van lado a lado. En el
+   teléfono no hacen nada: los bloques siguen uno abajo del otro, como antes.
+   Única trampa: un .sec-tit que queda primero dentro de una .col tomaría el
+   margen chico de .sec-tit:first-child (pensado para el primero de la
+   pantalla); se le devuelve el normal, salvo que la grilla sea lo primero. */
+.col > .sec-tit:first-child{margin-top:1.5rem}
+main > .dos-col:first-child > .col:first-child > .sec-tit:first-child{margin-top:.2rem}
+.solo-escritorio{display:none}
+
+/* ================= ESCRITORIO (≥1024px) =================
+   Mismo marcado que en el teléfono, acomodado en grilla: la barra de arriba
+   ocupa todo el ancho, la nav de abajo pasa a ser un menú lateral y el
+   contenido se ensancha hasta 980px. Entre 561 y 1023px queda el formato
+   teléfono centrado (con 5 secciones, la barra de abajo sigue siendo lo más
+   cómodo en una tablet). */
+@media(min-width:1024px){
+  :root{--rm-toast-bottom:24px;
+    /* Lo que sobra a cada lado de los 1200px útiles (220 de menú + 980 de contenido). */
+    --lado:max(1.5rem, calc((100vw - 1200px) / 2))}
+
+  .shell{max-width:none;margin:0;display:grid;
+    grid-template-columns:minmax(1.5rem,1fr) 220px minmax(0,980px) minmax(1.5rem,1fr);
+    grid-template-rows:auto 1fr}
+  .shell{border-left:0;border-right:0}
+
+  /* Barra superior en una sola fila: marca · título · clínica · cuenta. */
+  .top{grid-column:1 / -1;display:flex;align-items:center;gap:1rem;
+    padding:.75rem var(--lado)}
+  .top-fila{display:contents}
+  .top-marca{flex:none;width:220px;order:0}
+  .top h2{order:1;flex:1;min-width:0;font-size:var(--fs-h3);line-height:var(--lh-h3)}
+  .top select{order:2;width:auto;max-width:280px;margin-top:0}
+  .top-ico{order:3}
+
+  /* La nav, de barra fija abajo a menú lateral que acompaña el scroll. */
+  .nav{grid-column:2;grid-row:2;position:sticky;top:4.5rem;left:auto;right:auto;bottom:auto;align-self:start;
+    display:flex;flex-direction:column;gap:.15rem;max-width:none;margin:0;
+    padding:1.5rem 0;background:none;border-top:0}
+  .nav button{flex-direction:row;justify-content:flex-start;gap:.7rem;
+    padding:.6rem .8rem;border-radius:var(--r-sm);font-size:.9rem;font-weight:600;color:var(--gris)}
+  .nav button:hover{background:var(--blanco);color:var(--texto)}
+  .nav button.on{background:var(--verde-claro);color:var(--verde)}
+  .nav button.on::before{display:none}
+  .nav .punto{position:static;margin-left:auto}
+
+  main{grid-column:3;grid-row:2;min-width:0;padding:1.5rem 0 2.5rem 2rem}
+  /* El feed se lee como una columna: a 980px las líneas quedan demasiado largas. */
+  main.sec-novedades{max-width:calc(680px + 2rem);width:100%}
+
+  /* Médicos de la red de a dos por fila. */
+  .red-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;align-items:start}
+  .red-lista .ficha{margin-bottom:0}
+
+  .chat{height:min(62vh,560px)}
+
+  /* Modales: con aire arriba, en vez de pegados al borde. */
+  .ov-fondo{padding:6vh 1.5rem}
+  .ov-caja{max-width:600px;box-shadow:var(--shadow)}
+
+  /* Pantallas en dos columnas (Ficha, Recetas, Resultados, Chat) */
+  .solo-escritorio{display:block}
+  .dos-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem;align-items:start}
+  main > .dos-col:first-child > .col > .sec-tit:first-child{margin-top:.2rem}
+  /* Chat: lista y conversación a mitades (lo que da .dos-col). Con un poco menos de relleno
+     lateral, los 3 botones de cada médico entran en una sola fila. */
+  .chat-cols .acciones .btn-sm{padding-left:.75rem;padding-right:.75rem}
+  /* Videollamadas de a dos por fila */
+  .tele-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;align-items:start}
+  .tele-lista .item{margin-bottom:0}
+}

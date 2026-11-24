@@ -1,0 +1,42 @@
+node_modules/
+dist/
+.turbo/
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Sacado del tracking el 2026-09-28: había acumulado permisos Bash(curl ...)
+# con tokens reales de la API de Meta/WhatsApp en texto plano (ver bitácora,
+# entrada 2026-09-27). Sigue existiendo local
+# — cada quien mantiene sus propios permisos de sesión sin compartirlos.
+.claude/settings.json
+
+# Estado local del CLI de Supabase (T0.3) — no es secreto, pero es caché de
+# esta máquina, no configuración del proyecto.
+supabase/.temp/
+
+# Backups locales de la base real (esquema + datos) hechos antes de aplicar
+# cambios de seguridad — nunca se commitean, son un respaldo de trabajo.
+supabase/_respaldo_pre_grupoA/
+supabase/_respaldo_grupoA/
+supabase/_respaldo_grupoB/
+supabase/_respaldo_grupoC/
+supabase/_respaldo_grupoD/
+supabase/_respaldo_whatsapp/
+supabase/_respaldo_grupoE/
+supabase/_respaldo_diseno/
+
+# Respaldo completo (esquema + datos) antes del cobro manual multimoneda — nunca se commitea.
+supabase/_respaldo_cobro_manual/*/antes/
+
+
+# Rama de despliegue: sin documentación de desarrollo, respaldos ni HTML legacy.
+.claude/
+*.md
+supabase/_respaldo_*/
+/index.html
+/portal.html
+/medicos.html
+/verificar.html

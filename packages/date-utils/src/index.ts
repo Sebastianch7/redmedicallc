@@ -1,0 +1,5 @@
+export { parseLocalDate } from './parseLocalDate'
+export { fecha } from './fecha'
+export { fmtDate, fmtDateTime, hm } from './fmtDate'
+export { ageFromBirthdate } from './edad'
+export { cuandoRelativo } from './cuandoRelativo'

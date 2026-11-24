@@ -1,0 +1,67 @@
+/* Identidad visual RedMedica — realineado con el manual de marca
+   (.claude/docs/diseño/roadmap/03-06) en SPRINT_DISENO.md Fase 0.
+   Reemplaza la paleta/tipografía provisoria heredada de index.html:12-42
+   (T0.7b) por los tokens oficiales de marca. Se mantienen los MISMOS
+   nombres de variable que ya consumen las ~200 reglas de apps/staff/src —
+   solo cambian los valores — para no tener que tocar cada call-site en
+   esta fase. */
+
+  :root{
+    /* ------------------------------------------------------------------
+       Colores maestros de marca (ver 03-sistema-cromatico.md).
+       ------------------------------------------------------------------ */
+    --rm-bowen-blue:#1769AA;      /* principal */
+    --rm-neptunes-wrath:#0B3D5C;  /* oscuro principal */
+    --rm-royal-cloak:#16A6A0;     /* acento */
+    --rm-firmament-blue:#102F3D; /* complementario / máx. contraste */
+    --rm-moon-white:#EAF4FA;     /* superficie */
+    --rm-celestial-cathedral:#D7EAF5; /* fondo suave */
+    --rm-white:#FFFFFF;
+
+    /* ------------------------------------------------------------------
+       Tokens semánticos — mapeados a la paleta de marca. Los --st-* NO
+       son marca, son información: se mantienen distintos entre sí a
+       propósito para que la agenda se lea de un vistazo, sin tocar.
+       ------------------------------------------------------------------ */
+    --bg:var(--rm-moon-white); --surface:var(--rm-white); --surface-2:var(--rm-celestial-cathedral);
+    --border:#CDE4F1; --border-strong:#9FC5DD;
+    --ink:var(--rm-firmament-blue); --ink-soft:#356B84; --ink-faint:#6C9AAF;
+    --primary:var(--rm-bowen-blue); --primary-dark:var(--rm-neptunes-wrath); --primary-tint:#F1F7FF;
+    --accent:var(--rm-royal-cloak); --accent-tint:#D9F2EF;
+    --atencion:#915907; --atencion-ink:#915907;
+    --danger:#E53935; --danger-tint:#FEEAEC;
+    --c-blue:var(--rm-bowen-blue); --c-teal:var(--rm-royal-cloak); --c-purple:#7c5cdb; --c-amber:#c07a12;
+    --c-coral:#e5546b; --c-green:#1a7f4b; --c-pink:#d6459a; --c-cyan:#149dc4;
+    --st-agendada:#1c9e6f; --st-confirmada:#0e8a5f; --st-en_sala:#d98324;
+    --st-atendida:#0a5c3f; --st-no_asistio:#e03b3b; --st-cancelada:#aab4bc;
+    /* Radios y sombra de marca: botones 12px, controles chicos 10px,
+       cards 20px (--radius-lg: directorio, verificar y las cards de portal
+       desde SPRINT_DISENO T9.dis.4; staff no). Sombra suave en vez de
+       "none": el manual pide cards con "borde sutil o sombra ligera". */
+    --radius:12px; --radius-sm:10px; --radius-lg:20px;
+    --shadow-sm:0 1px 3px rgba(11,61,92,.08);
+    --shadow:0 2px 10px rgba(11,61,92,.10);
+    --shadow-lg:0 12px 32px rgba(11,61,92,.18);
+    /* Manrope = --font-primary del manual (títulos, botones, nav);
+       Plus Jakarta Sans = --font-secondary (cuerpo, formularios). Se
+       cargan como Google Fonts desde cada app (ver 04-tipografia.md). */
+    --font-ui:'Plus Jakarta Sans','Manrope',system-ui,-apple-system,sans-serif;
+    --font-display:'Manrope',system-ui,-apple-system,sans-serif;
+    --font-sans:var(--font-ui); /* alias — apps/staff/src/style.css:823,920 lo referenciaban sin definirlo */
+    /* Jerarquía tipográfica digital (04-tipografia.md): escritorio acá, móvil
+       (<768px) en el @media de abajo. Títulos en --font-display (Manrope).
+       Los consume cada app en sus h1-h4/títulos (SPRINT_DISENO T9.dis.3);
+       staff no (herramienta densa, misma decisión que botones 48/40). */
+    --fs-h1:48px; --lh-h1:54px;
+    --fs-h2:36px; --lh-h2:42px;
+    --fs-h3:32px; --lh-h3:38px;
+    --fs-h4:21px; --lh-h4:32px;
+  }
+  @media (max-width:768px){
+    :root{
+      --fs-h1:32px; --lh-h1:40px;
+      --fs-h2:24px; --lh-h2:32px;
+      --fs-h3:20px; --lh-h3:28px;
+      --fs-h4:18px; --lh-h4:26px;
+    }
+  }

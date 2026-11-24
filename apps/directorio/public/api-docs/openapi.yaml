@@ -1,0 +1,374 @@
+openapi: 3.1.0
+info:
+  title: API RedMédica
+  version: 1.0.0
+  description: |
+    Consultá profesionales, mirá su disponibilidad y reservá horas en los centros médicos de la red RedMédica
+    desde tu propio sistema: la web de una clínica, un chatbot, un call center o una aseguradora.
+
+    Las horas que reservás aparecen al instante en la agenda de la clínica, igual que si la secretaria las
+    hubiera agendado, y el paciente recibe el aviso por WhatsApp (en producción).
+
+    ## Inicio rápido
+
+    1. **Pedí tu clave** a RedMédica. Te damos una de **prueba** (`rm_test_…`), que solo ve y reserva en clínicas
+       de demostración: nada llega a pacientes reales. Cuando tu integración funcione, pedí la de
+       **producción** (`rm_live_…`).
+    2. Mandá la clave en cada llamada, en el header `Authorization: Bearer <tu clave>`.
+    3. Recorré el flujo:
+
+    ```bash
+    BASE=https://esdmwtxjvgmlnfszupuh.supabase.co/functions/v1/api-v1
+    CLAVE=rm_test_...
+
+    # Especialidades con profesionales disponibles
+    curl -s "$BASE/especialidades" -H "Authorization: Bearer $CLAVE"
+
+    # Profesionales de una especialidad
+    curl -s "$BASE/profesionales?especialidad=Medicina%20general" -H "Authorization: Bearer $CLAVE"
+
+    # Horas libres de un profesional en los próximos 7 días
+    curl -s "$BASE/profesionales/<id>/disponibilidad?dias=7" -H "Authorization: Bearer $CLAVE"
+
+    # Reservar una de esas horas (inicio tal cual vino en la disponibilidad)
+    curl -s -X POST "$BASE/citas" \
+      -H "Authorization: Bearer $CLAVE" \
+      -H "Idempotency-Key: mi-sistema-pedido-1234" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "profesional_id": "<id>",
+        "inicio": "2026-10-20T14:00:00-03:00",
+        "modalidad": "presencial",
+        "motivo": "Control",
+        "paciente": {
+          "nombre": "Ana Pérez",
+          "documento_tipo": "RUN",
+          "documento": "12.345.678-9",
+          "telefono": "+56 9 1234 5678",
+          "correo": "ana@ejemplo.cl",
+          "nacimiento": "1990-05-02"
+        },
+        "consentimiento_contacto": true
+      }'
+
+    # Consultar y cancelar la reserva
+    curl -s "$BASE/citas/<cita_id>" -H "Authorization: Bearer $CLAVE"
+    curl -s -X POST "$BASE/citas/<cita_id>/cancelar" -H "Authorization: Bearer $CLAVE" \
+      -H "Content-Type: application/json" -d '{"motivo": "El paciente no puede asistir"}'
+    ```
+
+    ## Reglas que conviene saber
+
+    - **Horas.** Todas las fechas van en ISO 8601 con zona horaria, en la hora local de la clínica
+      (ej. `2026-10-20T14:00:00-03:00`). Para reservar, mandá el `inicio` exactamente como vino en la disponibilidad.
+    - **Anticipación.** Se puede reservar desde 2 horas y hasta 90 días adelante.
+    - **Reintentos sin duplicar.** `POST /citas` exige el header `Idempotency-Key` (hasta 100 caracteres, único por
+      reserva). Si se corta la conexión, repetí la misma llamada con la misma clave: devuelve la misma cita
+      (`"repetida": true`), nunca una segunda. La clave se recuerda 24 horas.
+    - **Dos reservas al mismo tiempo.** Si dos sistemas piden la misma hora, una sale bien y la otra recibe
+      `409 HORARIO_OCUPADO`. Volvé a consultar la disponibilidad.
+    - **Paciente.** Se busca en la clínica por su documento (solo los dígitos); si no existe, se crea con los datos
+      que mandás. `consentimiento_contacto: true` declara que el paciente aceptó que la clínica lo contacte.
+    - **Cobro.** Si el profesional cobra la consulta, la respuesta trae `requiere_pago: true`. El cobro no es parte de esta API.
+    - **Lo que nunca expone.** Datos clínicos (fichas, diagnósticos, recetas, resultados) ni datos de otros pacientes.
+      Una clave solo puede ver y cancelar las citas que reservó ella misma.
+    - **Límite.** Cada clave tiene un máximo de llamadas por minuto (por defecto 60). Pasado el límite: `429`.
+
+    ## Errores
+
+    Siempre con la misma forma: `{"error": {"codigo": "HORARIO_OCUPADO", "mensaje": "…"}}`. El `mensaje` es para personas;
+    para decidir en tu código usá `codigo`.
+
+    | HTTP | codigo | Qué pasó |
+    |---|---|---|
+    | 400 | `JSON_INVALIDO` | El cuerpo no es un objeto JSON válido. |
+    | 400 | `FALTA_IDEMPOTENCY_KEY` | `POST /citas` sin el header `Idempotency-Key`. |
+    | 401 | `CLAVE_INVALIDA` | Falta la clave, tiene otro formato o fue revocada. |
+    | 403 | `SIN_PERMISO` | La clave no tiene permiso para esa acción (reservar o cancelar). |
+    | 403 | `CLINICA_NO_HABILITADA` | La clave no puede reservar en la clínica de ese profesional. |
+    | 404 | `NO_ENCONTRADO` | No existe el profesional o la cita, o no es visible para esta clave. |
+    | 404 | `RUTA_DESCONOCIDA` | La ruta no existe. |
+    | 409 | `HORARIO_OCUPADO` | Esa hora ya se tomó. Consultá la disponibilidad de nuevo. |
+    | 409 | `NO_CANCELABLE` | La cita ya empezó o ya fue atendida. |
+    | 413 | `CUERPO_GRANDE` | El cuerpo supera 16 KB. |
+    | 422 | `INICIO_INVALIDO`, `FECHA_INVALIDA`, `DIAS_INVALIDO`, `MODALIDAD_INVALIDA`, `PACIENTE_INVALIDO`, `FALTA_CONSENTIMIENTO`, `FALTA_MOTIVO` | Algún dato no pasa la validación; el mensaje dice cuál. |
+    | 422 | `HORARIO_NO_DISPONIBLE`, `MODALIDAD_NO_DISPONIBLE`, `FUERA_DE_PLAZO` | La hora existe pero no se puede reservar (fuera de horario, bloqueada, por video sin telemedicina, más de 90 días). |
+    | 429 | `LIMITE_EXCEDIDO` | Superaste las llamadas por minuto de tu clave. |
+    | 500 | `ERROR_INTERNO` | Falló algo de nuestro lado. El header `x-request-id` identifica la llamada: mandánoslo. |
+  contact:
+    name: RedMédica
+servers:
+  - url: https://esdmwtxjvgmlnfszupuh.supabase.co/functions/v1/api-v1
+    description: Producción y prueba (lo distingue la clave)
+security:
+  - clave: []
+tags:
+  - name: Red
+    description: Profesionales y disponibilidad
+  - name: Citas
+    description: Reservar, consultar y cancelar
+
+paths:
+  /especialidades:
+    get:
+      tags: [Red]
+      summary: Especialidades con profesionales disponibles
+      operationId: listarEspecialidades
+      responses:
+        '200':
+          description: Lista de especialidades
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { type: array, items: { type: string }, example: [Cardiología, Medicina general, Pediatría] }
+        '401': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /profesionales:
+    get:
+      tags: [Red]
+      summary: Buscar profesionales
+      description: Mismo criterio que el directorio público. 20 por página, ordenados por nombre.
+      operationId: buscarProfesionales
+      parameters:
+        - { name: especialidad, in: query, schema: { type: string }, description: Igual a una de /especialidades (sin importar mayúsculas ni tildes). }
+        - { name: ciudad, in: query, schema: { type: string } }
+        - { name: modalidad, in: query, schema: { $ref: '#/components/schemas/Modalidad' }, description: '"video" deja solo los que atienden por telemedicina.' }
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        '200':
+          description: Página de profesionales
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { type: array, items: { $ref: '#/components/schemas/Profesional' } }
+                  pagina: { type: integer }
+                  por_pagina: { type: integer }
+                  total: { type: integer }
+        '401': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /profesionales/{id}:
+    get:
+      tags: [Red]
+      summary: Ficha pública de un profesional
+      operationId: verProfesional
+      parameters: [{ $ref: '#/components/parameters/IdProfesional' }]
+      responses:
+        '200':
+          description: Profesional
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { $ref: '#/components/schemas/Profesional' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /profesionales/{id}/disponibilidad:
+    get:
+      tags: [Red]
+      summary: Horas libres de un profesional
+      description: Según el horario que cargó la clínica, sin citas ni bloqueos encima y desde 2 horas adelante.
+      operationId: verDisponibilidad
+      parameters:
+        - { $ref: '#/components/parameters/IdProfesional' }
+        - { name: desde, in: query, schema: { type: string, format: date }, description: 'AAAA-MM-DD. Por defecto, hoy.' }
+        - { name: dias, in: query, schema: { type: integer, minimum: 1, maximum: 31, default: 7 } }
+        - { name: modalidad, in: query, schema: { $ref: '#/components/schemas/Modalidad' } }
+      responses:
+        '200':
+          description: Horas libres
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  zona_horaria: { type: string, example: America/Santiago }
+                  duracion_minutos: { type: integer, example: 30 }
+                  datos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        inicio: { type: string, example: '2026-10-20T14:00:00-03:00' }
+                        fin: { type: string, example: '2026-10-20T14:30:00-03:00' }
+                        modalidades: { type: array, items: { $ref: '#/components/schemas/Modalidad' } }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /citas:
+    post:
+      tags: [Citas]
+      summary: Reservar una hora
+      operationId: reservar
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 100 }
+          description: Única por reserva. Reintentar con la misma devuelve la misma cita.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevaCita' }
+      responses:
+        '201':
+          description: Cita reservada (o la misma de antes, si se repitió la Idempotency-Key)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { $ref: '#/components/schemas/Cita' }
+                  repetida: { type: boolean, description: 'true si es un reintento con la misma Idempotency-Key.' }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /citas/{id}:
+    get:
+      tags: [Citas]
+      summary: Estado de una cita que reservaste
+      operationId: verCita
+      parameters: [{ $ref: '#/components/parameters/IdCita' }]
+      responses:
+        '200':
+          description: Cita
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { $ref: '#/components/schemas/Cita' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /citas/{id}/cancelar:
+    post:
+      tags: [Citas]
+      summary: Cancelar una cita que reservaste
+      description: Solo si todavía no empezó. Cancelar dos veces devuelve la cita ya anulada.
+      operationId: cancelar
+      parameters: [{ $ref: '#/components/parameters/IdCita' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [motivo]
+              properties:
+                motivo: { type: string, minLength: 3, example: El paciente no puede asistir }
+      responses:
+        '200':
+          description: Cita anulada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { $ref: '#/components/schemas/Cita' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+components:
+  securitySchemes:
+    clave:
+      type: http
+      scheme: bearer
+      description: 'Tu clave: rm_test_… (prueba) o rm_live_… (producción). También se acepta en el header X-Api-Key.'
+  parameters:
+    IdProfesional: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    IdCita: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Error:
+      description: Error (ver la tabla de errores)
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  codigo: { type: string, example: HORARIO_OCUPADO }
+                  mensaje: { type: string, example: Ese horario ya está tomado. Consultá la disponibilidad de nuevo. }
+  schemas:
+    Modalidad:
+      type: string
+      enum: [presencial, video]
+    Profesional:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string, example: Dra. Marisol Contreras }
+        especialidad: { type: string, example: Medicina general }
+        ciudad: { type: string, example: Santiago }
+        modalidades: { type: array, items: { $ref: '#/components/schemas/Modalidad' } }
+        duracion_minutos: { type: integer, example: 30 }
+        precio_consulta: { type: [number, 'null'], example: 25000 }
+        moneda: { type: string, example: CLP }
+        foto_url: { type: [string, 'null'] }
+        sede:
+          type: object
+          properties:
+            clinica_id: { type: string, format: uuid }
+            clinica: { type: string }
+            direccion: { type: [string, 'null'] }
+            ciudad: { type: [string, 'null'] }
+            telefono: { type: [string, 'null'] }
+    NuevaCita:
+      type: object
+      required: [profesional_id, inicio, paciente, consentimiento_contacto]
+      properties:
+        profesional_id: { type: string, format: uuid }
+        inicio: { type: string, description: 'Tal cual vino en la disponibilidad.', example: '2026-10-20T14:00:00-03:00' }
+        modalidad: { $ref: '#/components/schemas/Modalidad' }
+        motivo: { type: string, maxLength: 500, example: Control }
+        paciente:
+          type: object
+          required: [nombre, documento, telefono]
+          properties:
+            nombre: { type: string, example: Ana Pérez }
+            documento_tipo: { type: string, example: RUN }
+            documento: { type: string, example: 12.345.678-9 }
+            telefono: { type: string, description: Con indicativo del país., example: +56 9 1234 5678 }
+            correo: { type: string, format: email }
+            nacimiento: { type: string, format: date, example: '1990-05-02' }
+        consentimiento_contacto:
+          type: boolean
+          const: true
+          description: El paciente aceptó que la clínica lo contacte.
+    Cita:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        estado: { type: string, enum: [agendada, confirmada, en_sala, en_atencion, atendida, no_asistio, anulada] }
+        inicio: { type: string, example: '2026-10-20T14:00:00-03:00' }
+        fin: { type: string, example: '2026-10-20T14:30:00-03:00' }
+        modalidad: { $ref: '#/components/schemas/Modalidad' }
+        motivo: { type: string }
+        requiere_pago: { type: boolean }
+        profesional:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            nombre: { type: string }
+            especialidad: { type: string }
+        sede:
+          type: object
+          properties:
+            clinica: { type: string }
+            direccion: { type: [string, 'null'] }
+            telefono: { type: [string, 'null'] }
+        cancelada_at: { type: [string, 'null'], format: date-time }
+        motivo_cancelacion: { type: [string, 'null'] }

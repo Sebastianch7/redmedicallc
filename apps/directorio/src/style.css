@@ -1,0 +1,206 @@
+/* Portado tal cual de medicos.html:16-196 (T2.1), retocado en
+   SPRINT_DISENO.md Fase 2: la 'Identidad Carnet' propia (verde/lima) se
+   realinea a la marca oficial vía @redmedica/ui-kit/styles/tokens.css
+   (importado en main.ts). No se toca el sprite de emoji — la migración a
+   íconos de marca (packages/ui-kit/assets/brand/icons/) queda para una
+   tarea aparte. */
+
+/* Los nombres de variable se conservan (los usan ~90 reglas de este
+   archivo) — solo se re-apuntan a los tokens de marca compartidos, para
+   no tener que tocar cada regla una por una. --ok/--oro quedan como
+   colores funcionales (positivo/rating), sin equivalente de marca, igual
+   criterio que los --st-* de staff. */
+:root{--tinta:var(--ink);--suave:var(--ink-soft);--tenue:var(--ink-faint);
+      --verde:var(--primary);--verde2:var(--primary-dark);--verde-claro:var(--primary-tint);
+      --lima:var(--accent);--lima-tinta:var(--rm-firmament-blue);--arena:var(--surface-2);
+      --linea:var(--border);--fondo:var(--bg);--ok:#1f7a4d;--oro:#96660c;
+      --r:var(--radius-lg);--r-sm:var(--radius-sm);
+      --display:var(--font-display)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);
+     font:16px/1.55 var(--font-ui)}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.025em;margin:0}
+a{color:inherit;text-decoration:none}
+.in{max-width:1060px;margin:0 auto;padding:0 18px}
+
+/* ---------- Barra ---------- */
+.barra{background:#fff;border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:8}
+.barra .in{display:flex;align-items:center;gap:16px;height:62px}
+.marca{font-family:var(--display);font-weight:700;font-size:22px;color:var(--verde);letter-spacing:-.5px}
+.barra nav{margin-left:auto;display:flex;align-items:center;gap:8px}
+.enl{font-size:14px;color:var(--suave);font-weight:600;padding:8px 12px;border-radius:9px}
+.enl:hover{background:var(--fondo);color:var(--verde)}
+/* Alto de marca (05-componentes-ui.md): 48px primario y secundario (.btn-linea). */
+.btn{min-height:48px;padding:8px 22px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--radius);background:var(--verde);color:#fff;
+     font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;font-size:15px}
+.btn:hover{background:var(--verde2)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn-linea{background:#fff;color:var(--verde);border:1.5px solid var(--verde)}
+.btn-linea:hover{background:var(--verde-claro)}
+@media(max-width:620px){.enl.opc{display:none}}
+
+/* ---------- Portada ---------- */
+/* Degradado principal institucional (03-sistema-cromatico.md: "fondos hero"),
+   el mismo que el panel de marca del login de staff. */
+.hero{background:linear-gradient(135deg,var(--rm-neptunes-wrath),var(--rm-royal-cloak));color:#fff;padding:52px 0 40px}
+.hero h1{font-size:var(--fs-h1);line-height:var(--lh-h1);font-weight:700;max-width:15ch}
+.hero p.baja{color:rgba(255,255,255,.82);margin:12px 0 26px;font-size:17px;max-width:52ch}
+@media(max-width:620px){.hero{padding:34px 0 30px}}
+.busca{background:#fff;border-radius:var(--r);padding:12px;display:grid;
+       grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:10px;box-shadow:var(--shadow)}
+@media(max-width:860px){.busca{grid-template-columns:1fr 1fr}.busca button{grid-column:1/-1}}
+@media(max-width:520px){.busca{grid-template-columns:1fr}}
+input,select{padding:12px 13px;border:1px solid var(--linea);border-radius:var(--r-sm);
+             font:inherit;background:#fff;width:100%;color:var(--tinta)}
+input:focus,select:focus{outline:2px solid rgba(15,77,61,.25);border-color:var(--verde)}
+.sugeridas{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.sug{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);color:#fff;
+     font-size:13.5px;padding:7px 13px;border-radius:20px;cursor:pointer;font-family:inherit}
+.sug:hover{background:rgba(255,255,255,.24)}
+/* El ícono de especialidad es azul de marca fijo (<img>, no currentColor): sobre el hero
+   azul se invierte a blanco. Los SVG del set son de un solo color, así que queda limpio. */
+.sug img{vertical-align:-3px;margin-right:3px;filter:brightness(0) invert(1)}
+.dato .modo{display:inline-flex;align-items:center;gap:5px}
+.gratis{display:inline-flex;align-items:center;gap:8px;background:var(--lima);
+        color:var(--lima-tinta);font-weight:700;font-size:13.5px;padding:6px 14px;
+        border-radius:20px;margin-bottom:18px}
+
+/* ---------- Cifras ---------- */
+.cifras{background:#fff;border-bottom:1px solid var(--linea)}
+.cifras .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+            gap:6px;padding-top:22px;padding-bottom:22px}
+.cifra{text-align:center}
+.cifra b{display:block;font-family:var(--display);font-size:28px;color:var(--verde);line-height:1.1}
+.cifra span{font-size:13px;color:var(--suave)}
+.cifras-pie{grid-column:1/-1;text-align:center;font-size:12px;color:var(--tenue);margin-top:6px}
+
+/* ---------- Secciones ---------- */
+section{padding:48px 0}
+.sec-cab{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.sec-cab h2{font-size:var(--fs-h2);line-height:var(--lh-h2);font-weight:600}
+.sec-cab p{margin:0;color:var(--suave);font-size:14.5px}
+.sec-cab .mas{margin-left:auto;font-size:14px;font-weight:700;color:var(--verde);cursor:pointer}
+
+/* Fila que se desliza: en el teléfono no entran ocho tarjetas a lo ancho. */
+.fila{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.fila::-webkit-scrollbar{height:6px}
+.fila::-webkit-scrollbar-thumb{background:var(--linea);border-radius:3px}
+.mini{flex:0 0 205px;scroll-snap-align:start;background:#fff;border:1px solid var(--linea);
+      border-radius:var(--r);padding:16px;text-align:center;cursor:pointer;box-shadow:var(--shadow-sm)}
+.mini:hover{border-color:var(--verde2)}
+.av{width:64px;height:64px;border-radius:50%;background:var(--arena);color:var(--verde);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px;
+    flex:0 0 64px;margin:0 auto 10px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.mini .nom{font-weight:700;font-size:14.5px;line-height:1.3}
+.mini .esp{color:var(--verde2);font-size:13px;font-weight:600;margin-top:2px}
+.mini .don{color:var(--tenue);font-size:12.5px;margin-top:2px}
+.mini .est{color:var(--oro);font-size:13.5px;font-weight:700;margin-top:7px}
+.mini .est small{color:var(--tenue);font-weight:500}
+
+/* Espacio pagado. Se distingue del resto de la página a propósito: si el lugar
+   comprado se ve igual que el ganado, el rótulo no sirve de nada. */
+.destacados-caja{background:#fff;border:1.5px solid var(--lima);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.dcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dnota{font-size:12.5px;color:var(--suave);flex:1 1 260px}
+.destacados-caja .mini{border-color:var(--linea)}
+.destacados-caja .mini .bio{font-size:12.5px;color:var(--suave);margin-top:6px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{background:#fff;border:1px solid var(--linea);border-radius:22px;padding:9px 15px;
+      font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--tinta)}
+.chip:hover{border-color:var(--verde);background:var(--verde-claro);color:var(--verde)}
+.chip img{vertical-align:-3px;margin-right:2px}
+.chip small{color:var(--tenue);font-weight:500;margin-left:4px}
+
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.opi{background:#fff;border:1px solid var(--linea);border-radius:var(--r);padding:16px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.opi:hover{border-color:var(--verde2)}
+.opi .estr{color:var(--oro);font-size:14px;letter-spacing:.05em}
+.opi p{margin:8px 0 10px;font-size:14.5px;color:var(--suave);line-height:1.5}
+.opi .quien{display:flex;gap:9px;align-items:center;border-top:1px solid var(--linea);padding-top:10px}
+.opi .quien .av{width:34px;height:34px;flex:0 0 34px;font-size:12px;margin:0}
+.opi .quien div{min-width:0}
+.opi .quien b{display:block;font-size:13.5px}
+.opi .quien span{font-size:12px;color:var(--tenue)}
+
+/* ---------- Resultados ---------- */
+#resultados{display:none;padding-top:28px}
+#resultados.v{display:block}
+.tarjeta{background:#fff;border:1px solid var(--linea);border-radius:var(--r);padding:16px;
+         margin-bottom:12px;display:flex;gap:15px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.tarjeta:hover{border-color:var(--verde2)}
+.tarjeta .av{width:62px;height:62px;flex:0 0 62px;margin:0}
+.med{flex:1;min-width:0}
+.nom{font-weight:700;font-size:17px}
+.esp{color:var(--verde2);font-size:14.5px;font-weight:600}
+.don{color:var(--tenue);font-size:13.5px;margin-top:1px}
+.bio{color:var(--suave);font-size:14px;margin-top:6px}
+.lado{text-align:right;flex:0 0 auto}
+.est{color:var(--oro);font-weight:700;font-size:15px;white-space:nowrap}
+.est small{color:var(--tenue);font-weight:500}
+.pre{margin-top:6px;font-weight:700;font-size:15px}
+.pin{display:inline-block;background:var(--verde-claro);color:var(--ok);font-size:11.5px;
+     font-weight:700;padding:2px 8px;border-radius:10px;margin-top:6px}
+.disp{color:var(--suave);font-size:13.5px;margin-top:8px}
+.disp b{color:var(--tinta);font-weight:600}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acciones .btn{text-decoration:none}
+/* Mobile: estrellas/precio pasan abajo del texto en vez de comerle el ancho
+   (con el pie de acciones, la columna central quedaba de 2-3 palabras). */
+@media(max-width:560px){
+  .tarjeta{flex-wrap:wrap}
+  .tarjeta .med{flex-basis:calc(100% - 77px)}
+  .tarjeta .lado{order:-1;flex-basis:100%;display:flex;justify-content:space-between;
+                 align-items:center;text-align:left}
+  .tarjeta .lado .pre{margin-top:0}
+}
+.dest{display:inline-block;background:var(--lima);color:var(--lima-tinta);border:1px solid var(--lima);
+      font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;
+      letter-spacing:.3px;margin-bottom:5px}
+.vacio{background:#fff;border:1px dashed var(--linea);border-radius:var(--r);
+       padding:34px;text-align:center;color:var(--suave)}
+
+/* ---------- Bloque para profesionales ---------- */
+.pro{background:var(--arena);border-radius:var(--r);padding:30px;display:flex;
+     gap:26px;align-items:center;flex-wrap:wrap}
+.pro div{flex:1 1 320px;min-width:0}
+.pro h2{font-size:var(--fs-h2);line-height:var(--lh-h2);font-weight:600;margin-bottom:8px}
+.pro p{margin:0 0 16px;color:var(--suave);font-size:15px}
+.pro ul{margin:0 0 18px;padding-left:20px;color:var(--suave);font-size:14.5px;line-height:1.8}
+
+/* ---------- Perfil ---------- */
+.velo{position:fixed;inset:0;background:rgba(22,26,23,.55);display:none;align-items:flex-start;
+      justify-content:center;padding:24px 16px;overflow:auto;z-index:20}
+.velo.v{display:flex}
+.hoja{background:#fff;border-radius:var(--r);max-width:660px;width:100%;padding:26px;box-shadow:var(--shadow-lg)}
+.cerrar{float:right;border:0;background:none;font-size:26px;color:var(--tenue);cursor:pointer;padding:0;line-height:1}
+.dato{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--linea);font-size:14.5px}
+.dato:last-child{border:0}
+.dato span:first-child{color:var(--suave);flex:0 0 150px}
+/* Rótulos de sección dentro de la hoja del perfil: tamaño H4 de marca (H3 = 32px
+   desbordaría la hoja). */
+h3{font-size:var(--fs-h4);line-height:var(--lh-h4);font-weight:600;margin:24px 0 8px;color:var(--verde)}
+.slots{display:flex;flex-wrap:wrap;gap:7px}
+.slot{border:1px solid var(--linea);border-radius:8px;padding:7px 11px;font-size:13.5px;background:#fff}
+.op{border-top:1px solid var(--linea);padding:13px 0}
+.op:first-of-type{border:0}
+.opcab{display:flex;justify-content:space-between;font-size:13.5px;color:var(--suave)}
+.resp{background:var(--fondo);border-left:3px solid var(--verde);padding:9px 12px;margin-top:8px;
+      font-size:13.5px;border-radius:0 7px 7px 0}
+
+/* ---------- Pie ---------- */
+footer{background:#fff;border-top:1px solid var(--linea);padding:34px 0 40px;margin-top:20px}
+.pie-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:24px;
+          margin-bottom:26px}
+.pie-cols h4{font-family:var(--display);font-size:14px;margin:0 0 9px;color:var(--verde)}
+.pie-cols a,.pie-cols li{display:block;font-size:13.5px;color:var(--suave);line-height:2}
+.pie-cols ul{margin:0;padding:0;list-style:none}
+.legal{border-top:1px solid var(--linea);padding-top:20px;color:var(--tenue);
+       font-size:12.5px;line-height:1.7}
+.cargando{color:var(--tenue);font-size:14px;padding:16px 0}
+
+/* Precio según la previsión elegida (2026-10-20) */
+.pre-prev{font-size:11.5px;font-weight:600;color:var(--suave);margin-top:2px;text-align:right;max-width:170px}
+.pre-prev.conv{color:var(--verde)}

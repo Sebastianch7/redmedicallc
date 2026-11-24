@@ -1,0 +1,74 @@
+# Docker Compose lee ./.env automáticamente para las sustituciones ${...} de
+# abajo — VITE_SUPABASE_URL/KEY son opcionales (ver .env.example); si no
+# están definidas, cada app usa el default hardcodeado en supabase-client.
+
+services:
+  staff:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        APP: staff
+        # Notas de desarrollo visibles (solo para el equipo): VITE_NOTAS_DEV=true docker compose up -d --build staff
+        VITE_NOTAS_DEV: ${VITE_NOTAS_DEV:-false}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_KEY: ${VITE_SUPABASE_KEY:-}
+        # Cada app es un sitio aparte: los enlaces entre apps necesitan su URL completa.
+        VITE_PORTAL_URL: ${VITE_PORTAL_URL:-http://localhost:8082/}
+        VITE_STAFF_URL: ${VITE_STAFF_URL:-http://localhost:8081/}
+        VITE_DIRECTORIO_URL: ${VITE_DIRECTORIO_URL:-http://localhost:8083/}
+        VITE_DOMINIO_BASE: ${VITE_DOMINIO_BASE:-}
+        # Captcha del acceso (Cloudflare Turnstile). Vacío = sin captcha.
+        VITE_TURNSTILE_SITE_KEY: ${VITE_TURNSTILE_SITE_KEY:-}
+    ports:
+      - "8081:80"
+
+  portal:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        APP: portal
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_KEY: ${VITE_SUPABASE_KEY:-}
+        # Cada app es un sitio aparte: los enlaces entre apps necesitan su URL completa.
+        VITE_PORTAL_URL: ${VITE_PORTAL_URL:-http://localhost:8082/}
+        VITE_STAFF_URL: ${VITE_STAFF_URL:-http://localhost:8081/}
+        VITE_DIRECTORIO_URL: ${VITE_DIRECTORIO_URL:-http://localhost:8083/}
+        VITE_DOMINIO_BASE: ${VITE_DOMINIO_BASE:-}
+        # Captcha del acceso (Cloudflare Turnstile). Vacío = sin captcha.
+        VITE_TURNSTILE_SITE_KEY: ${VITE_TURNSTILE_SITE_KEY:-}
+    ports:
+      - "8082:80"
+
+  directorio:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        APP: directorio
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_KEY: ${VITE_SUPABASE_KEY:-}
+        # Cada app es un sitio aparte: los enlaces entre apps necesitan su URL completa.
+        VITE_PORTAL_URL: ${VITE_PORTAL_URL:-http://localhost:8082/}
+        VITE_STAFF_URL: ${VITE_STAFF_URL:-http://localhost:8081/}
+        VITE_DIRECTORIO_URL: ${VITE_DIRECTORIO_URL:-http://localhost:8083/}
+        VITE_DOMINIO_BASE: ${VITE_DOMINIO_BASE:-}
+    ports:
+      - "8083:80"
+
+  verificar:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        APP: verificar
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_KEY: ${VITE_SUPABASE_KEY:-}
+        # Cada app es un sitio aparte: los enlaces entre apps necesitan su URL completa.
+        VITE_PORTAL_URL: ${VITE_PORTAL_URL:-http://localhost:8082/}
+        VITE_STAFF_URL: ${VITE_STAFF_URL:-http://localhost:8081/}
+        VITE_DIRECTORIO_URL: ${VITE_DIRECTORIO_URL:-http://localhost:8083/}
+        VITE_DOMINIO_BASE: ${VITE_DOMINIO_BASE:-}
+    ports:
+      - "8084:80"

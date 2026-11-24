@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="300.8 335.8 478.3 408.3">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: url(#linear-gradient-5);
+      }
+
+      .cls-2 {
+        fill: url(#linear-gradient-6);
+      }
+
+      .cls-3 {
+        fill: url(#linear-gradient-4);
+      }
+
+      .cls-4 {
+        fill: url(#linear-gradient-3);
+      }
+
+      .cls-5 {
+        fill: url(#linear-gradient-2);
+      }
+
+      .cls-6 {
+        fill: url(#linear-gradient);
+      }
+
+      .cls-7 {
+        fill: #102f3d;
+      }
+    </style>
+    <linearGradient id="linear-gradient" x1="404.89" y1="543.35" x2="584.4" y2="543.35" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#102f3d"/>
+      <stop offset="1" stop-color="#1769aa"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="366.49" y1="671.08" x2="371.15" y2="502.77" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b3d5c"/>
+      <stop offset="1" stop-color="#1769aa"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="354.39" y1="395.84" x2="455.98" y2="395.84" xlink:href="#linear-gradient-2"/>
+    <linearGradient id="linear-gradient-4" x1="623.72" y1="395.84" x2="725.31" y2="395.84" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#102f3d"/>
+      <stop offset="1" stop-color="#16a6a0"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-5" x1="495.6" y1="543.35" x2="675.11" y2="543.35" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#16a6a0"/>
+      <stop offset="1" stop-color="#102f3d"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-6" x1="648.14" y1="596.88" x2="769.96" y2="596.88" xlink:href="#linear-gradient-4"/>
+  </defs>
+  <g>
+    <path class="cls-6" d="M576.57,604.51c-14.41,21.88-43.87,27.92-65.68,13.46l-100.13-65.98c-1.9-1.25-4.27-.53-5.28,1.19-.41.53-.59,1.19-.59,1.96v-71.2c0-13.81,13.16-23,26.97-23.06h.12v.06c12.09,2.43,24.07,7.29,35.45,14.82l95.62,63.08c21.88,14.41,27.92,43.81,13.52,65.68Z"/>
+    <path class="cls-5" d="M431.86,460.87c-13.81.06-26.97,9.25-26.97,23.06v203.57c0,27.15-22.88,49.03-50.39,47.37-25.31-1.54-44.46-23.77-44.46-49.2v-125.2c0-67.23,62.13-111.98,121.82-99.59Z"/>
+  </g>
+  <circle class="cls-4" cx="405.19" cy="395.84" r="50.8"/>
+  <circle class="cls-3" cx="674.52" cy="395.84" r="50.8"/>
+  <path class="cls-7" d="M405.48,553.17l-.59,1.96c0-.77.18-1.42.59-1.96Z"/>
+  <g>
+    <path class="cls-1" d="M503.43,604.51c14.41,21.88,43.87,27.92,65.68,13.46l100.13-65.98c1.9-1.25,4.27-.53,5.28,1.19.41.53.59,1.19.59,1.96v-71.2c0-13.81-13.16-23-26.97-23.06h-.12v.06c-12.09,2.43-24.07,7.29-35.45,14.82l-95.62,63.08c-21.88,14.41-27.92,43.81-13.52,65.68Z"/>
+    <path class="cls-2" d="M648.14,460.87c13.81.06,26.97,9.25,26.97,23.06v203.57c0,27.15,22.88,49.03,50.39,47.37,25.31-1.54,44.46-23.77,44.46-49.2v-125.2c0-67.23-62.13-111.98-121.82-99.59Z"/>
+  </g>
+  <path class="cls-7" d="M674.52,553.17l.59,1.96c0-.77-.18-1.42-.59-1.96Z"/>
+</svg>

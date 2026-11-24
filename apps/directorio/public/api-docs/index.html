@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API RedMédica · Documentación</title>
+    <meta name="description" content="Consultá profesionales, disponibilidad y reservá horas en la red RedMédica desde tu propio sistema." />
+    <style>
+      body {
+        margin: 0;
+        background: #ffffff;
+      }
+      .cargando {
+        font-family: system-ui, sans-serif;
+        color: #4a5568;
+        padding: 32px 16px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Fuente única de la documentación: openapi.yaml, al lado de este archivo. -->
+    <div id="redoc"><p class="cargando">Cargando la documentación…</p></div>
+    <script src="https://cdn.jsdelivr.net/npm/redoc@2.5.0/bundles/redoc.standalone.js"></script>
+    <script>
+      Redoc.init(
+        'openapi.yaml',
+        {
+          hideDownloadButton: false,
+          expandResponses: '200,201',
+          pathInMiddlePanel: true,
+          theme: {
+            colors: { primary: { main: '#1f4e8c' } },
+            typography: { fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif', headings: { fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif' } },
+          },
+        },
+        document.getElementById('redoc'),
+      )
+    </script>
+  </body>
+</html>
